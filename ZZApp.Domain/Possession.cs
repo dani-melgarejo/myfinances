@@ -1,62 +1,51 @@
-﻿namespace ZZApp.Domain;
+namespace ZZApp.Domain;
 
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-
-[Table("possessions")]
 public class Possession
 {
-    [Key]
-    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-    public int Id { get; set; }
+    private Possession()
+    {
+    }
 
-    [Required]
-    public DateTime Date { get; set; }
+    public int Id { get; private set; }
 
-    [Column("asset_id")]
-    [Required]
-    public int AssetId { get; set; }
+    public DateTime Date { get; private set; }
 
-    [ForeignKey(nameof(AssetId))]
-    public required Asset Asset { get; set; }
+    public int AssetId { get; private set; }
 
-    [Column(TypeName = "decimal(10,2)")]
-    [Required]
-    public decimal Quantity { get; set; } = 0;
+    public Asset? Asset { get; private set; }
 
-    [Column("totalprice", TypeName = "decimal(10,3)")]
-    [Required]
-    public decimal TotalPrice { get; set; } = 0;
+    public decimal Quantity { get; private set; }
 
-    [Column(TypeName = "decimal(12,5)")]
-    [Required]
-    public decimal Worth { get; set; } = 0;
+    public decimal TotalPrice { get; private set; }
+
+    public decimal Worth { get; private set; }
 
     // Currency relationship - nullable for backward compatibility (null = USD)
-    [Column("currency_id")]
-    public int? CurrencyId { get; set; }
+    public int? CurrencyId { get; private set; }
 
-    [ForeignKey(nameof(CurrencyId))]
-    public Currency? Currency { get; set; }
+    public Currency? Currency { get; private set; }
 
-    public string? UserId { get; set; }
+    public string? UserId { get; private set; }
+
+    /// <summary>Creates what a user holds of an asset on one day.</summary>
+    public static Possession Create(
+        DateTime date, int assetId, decimal quantity, decimal totalPrice, decimal worth, int? currencyId, string userId) =>
+        new()
+        {
+            Date = date,
+            AssetId = assetId,
+            Quantity = quantity,
+            TotalPrice = totalPrice,
+            Worth = worth,
+            CurrencyId = currencyId,
+            UserId = userId
+        };
+
+    /// <summary>Sets the currency the amounts are expressed in.</summary>
+    public void ChangeCurrency(int? currencyId) => CurrencyId = currencyId;
 
     public override string ToString()
     {
         return $"Possession(AssetId={AssetId}, Date={Date}, Quantity={Quantity}, TotalPrice={TotalPrice}, Worth={Worth}, CurrencyId={CurrencyId})";
-    }
-
-    public Dictionary<string, object?> ToDict()
-    {
-        return new Dictionary<string, object?>
-        {
-            { "id", Id },
-            { "date", Date.ToString("yyyy-MM-dd") },
-            { "asset_id", AssetId },
-            { "quantity", (double)Quantity },
-            { "totalprice", (double)TotalPrice },
-            { "worth", (double)Worth },
-            { "currency_id", CurrencyId }
-        };
     }
 }

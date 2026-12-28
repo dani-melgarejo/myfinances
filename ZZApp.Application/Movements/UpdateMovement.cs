@@ -6,7 +6,7 @@ namespace ZZApp.Application.Movements;
 
 public sealed class UpdateMovement(
     IMovementRepository movements,
-    IPossessionRebuilder possessions,
+    RebuildPossessionsForAsset rebuildPossessions,
     ILogger<UpdateMovement> logger)
 {
     /// <summary>Changes a movement and recalculates its owner's possessions for the asset. Returns false when the movement does not exist; throws <see cref="DomainException"/> when quantity or price break the movement rules.</summary>
@@ -28,7 +28,7 @@ public sealed class UpdateMovement(
                 model.CurrencyId);
 
             await movements.UpdateAsync(movement, ct);
-            await possessions.RebuildForAssetAsync(movement.AssetId, movement.UserId!, ct);
+            await rebuildPossessions.ExecuteAsync(movement.AssetId, movement.UserId!, ct);
 
             logger.LogInformation("Movimiento actualizado: ID {Id}, Asset {Ticker}", model.Id, model.Ticker);
             return true;

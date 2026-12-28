@@ -18,18 +18,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
 
-        // Possession-Currency relationship (optional)
-        modelBuilder.Entity<Possession>()
-            .HasOne(p => p.Currency)
-            .WithMany(c => c.Possessions)
-            .HasForeignKey(p => p.CurrencyId)
-            .OnDelete(DeleteBehavior.SetNull);
-
-        modelBuilder.Entity<Possession>()
-            .HasOne<ApplicationUser>()
-            .WithMany()
-            .HasForeignKey(p => p.UserId);
-
         base.OnModelCreating(modelBuilder);
     }
 }

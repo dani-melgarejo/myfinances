@@ -591,7 +591,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("possessions");
+                    b.ToTable("possessions", (string)null);
                 });
 
             modelBuilder.Entity("ZZApp.Infrastructure.Identity.ApplicationUser", b =>

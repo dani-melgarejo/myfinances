@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using ZZApp.Application.Movements;
+using ZZApp.Application.Possessions;
 using ZZApp.Domain;
 using ZZApp.Tests.Fakes;
 
@@ -10,11 +11,26 @@ public class MovementUseCaseTests
     private static readonly DateTime Afternoon = new(2025, 1, 3, 15, 30, 0);
 
     private readonly InMemoryMovementRepository _movements = new();
-    private readonly FakePossessionRebuilder _rebuilder = new();
+    private readonly InMemoryAssetRepository _assets = new();
+    private readonly InMemoryPossessionRepository _possessions = new();
+
+    public MovementUseCaseTests()
+    {
+        for (var i = 0; i < 6; i++)
+            _assets.AddAsync(Asset.Create($"A{i}", null), default).GetAwaiter().GetResult();
+    }
 
     private AddMovement Add() => new(_movements);
 
-    private UpdateMovement Update() => new(_movements, _rebuilder, NullLogger<UpdateMovement>.Instance);
+    private UpdateMovement Update() => new(
+        _movements,
+        new RebuildPossessionsForAsset(
+            _assets,
+            new InMemoryMarketDataRepository(_assets),
+            _movements,
+            _possessions,
+            NullLogger<RebuildPossessionsForAsset>.Instance),
+        NullLogger<UpdateMovement>.Instance);
 
     private DeleteMovement Delete() => new(_movements, NullLogger<DeleteMovement>.Instance);
 
@@ -44,7 +60,7 @@ public class MovementUseCaseTests
     {
         await Add().ExecuteAsync(5, 0, Afternoon, 10m, 10m, 0, null, "u1");
 
-        Assert.Empty(_rebuilder.Calls);
+        Assert.Empty(_possessions.Replacements);
     }
 
     [Fact]
@@ -73,7 +89,7 @@ public class MovementUseCaseTests
         Assert.Equal(new DateTime(2025, 1, 6), existing.Date);
         Assert.Equal(2m, existing.Quantity);
         Assert.Equal(11m, existing.Price);
-        Assert.Equal([(5, "u1")], _rebuilder.Calls);
+        Assert.Equal([(5, "u1")], _possessions.Replacements);
     }
 
     [Fact]
@@ -82,7 +98,7 @@ public class MovementUseCaseTests
         var updated = await Update().ExecuteAsync(new StockMovementViewModel { Id = 99, Quantity = 1m });
 
         Assert.False(updated);
-        Assert.Empty(_rebuilder.Calls);
+        Assert.Empty(_possessions.Replacements);
     }
 
     [Fact]
@@ -96,7 +112,7 @@ public class MovementUseCaseTests
 
         Assert.Equal(10m, existing.Quantity);
         Assert.Equal(savesBefore, _movements.SaveCount);
-        Assert.Empty(_rebuilder.Calls);
+        Assert.Empty(_possessions.Replacements);
     }
 
     [Fact]
@@ -108,7 +124,7 @@ public class MovementUseCaseTests
 
         Assert.True(deleted);
         Assert.Empty(_movements.Items);
-        Assert.Empty(_rebuilder.Calls);
+        Assert.Empty(_possessions.Replacements);
     }
 
     [Fact]

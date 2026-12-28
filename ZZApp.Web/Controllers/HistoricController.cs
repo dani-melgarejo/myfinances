@@ -7,6 +7,7 @@ using ZZApp.Infrastructure.Identity;
 using Microsoft.Extensions.Options;
 using ZZApp.Application.Common;
 using ZZApp.Application.MarketPrices;
+using ZZApp.Application.Possessions;
 using ZZApp.Domain;
 using ZZApp.Web.Configuration;
 
@@ -16,7 +17,8 @@ public class HistoricController(
     IAssetService assetService,
     ImportHistoricPrices importHistoricPrices,
     IMarketDataService marketDataService,
-    IPossessionService possessionService,
+    RebuildPossessionsForAsset rebuildPossessions,
+    SyncPossessionCurrencies syncPossessionCurrencies,
     UpdateExchangeRates updateExchangeRates,
     IMovementService movementService,
     UserManager<ApplicationUser> userManager,
@@ -26,7 +28,6 @@ public class HistoricController(
 {
     private readonly IAssetService _assetService = assetService;
     private readonly IMarketDataService _marketDataService = marketDataService;
-    private readonly IPossessionService possessionService = possessionService;
     private readonly IMovementService _movementService = movementService;
     private readonly UserManager<ApplicationUser> _userManager = userManager;
     private readonly MarketHoursConfig _marketHoursConfig = appConfig.Value.MarketHours;
@@ -89,11 +90,11 @@ public class HistoricController(
 
             foreach (var asset in assets)
             {
-                await possessionService.UpdatePossessionsForAssetAsync(asset.Id, user.Id);
+                await rebuildPossessions.ExecuteAsync(asset.Id, user.Id);
             }
 
             // Update currency information for all possessions to ensure consistency
-            await possessionService.UpdateAllPossessionsCurrencyAsync();
+            await syncPossessionCurrencies.ExecuteAsync();
 
             return Json(new 
             { 
@@ -251,7 +252,7 @@ public class HistoricController(
     {
         try
         {
-            await possessionService.UpdateAllPossessionsCurrencyAsync();
+            await syncPossessionCurrencies.ExecuteAsync();
             return Json(new { message = "Información de moneda actualizada para todas las posesiones basándose en sus assets" });
         }
         catch (Exception ex)

@@ -1,7 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using ZZApp.Infrastructure.Persistence;
-using MyFinances.Logic.Services;
+using ZZApp.Application.Possessions;
+using ZZApp.Infrastructure.Persistence.Repositories;
 using ZZApp.Tests.Support;
 
 namespace ZZApp.Tests.Characterization;
@@ -89,6 +90,11 @@ public class PossessionCalculationTests
 internal static class Rebuild
 {
     public static Task ForAssetAsync(ApplicationDbContext db, int assetId) =>
-        new PossessionService(db, NullLogger<PossessionService>.Instance)
-            .UpdatePossessionsForAssetAsync(assetId, PortfolioSeed.UserId);
+        new RebuildPossessionsForAsset(
+                new EfAssetRepository(db),
+                new EfMarketDataRepository(db),
+                new EfMovementRepository(db),
+                new EfPossessionRepository(db),
+                NullLogger<RebuildPossessionsForAsset>.Instance)
+            .ExecuteAsync(assetId, PortfolioSeed.UserId);
 }
