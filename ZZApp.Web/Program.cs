@@ -30,9 +30,6 @@ builder.Services.AddHttpClient<IExchangeRateProvider, ExchangeRateApiProvider>()
 builder.Services.Configure<AppConfig>(builder.Configuration);
 
 // Registrar tus servicios
-builder.Services.AddScoped<IMovementService, MovementService>();
-builder.Services.AddScoped<IAssetService, AssetService>();
-builder.Services.AddScoped<IMarketDataService, MarketDataService>();
 builder.Services.AddScoped<IPortfolioReportService, PortfolioReportService>();
 builder.Services.AddScoped<ICurrencyService, CurrencyService>();
 
@@ -71,6 +68,7 @@ builder.Services.AddScoped<IMovementRepository, EfMovementRepository>();
 builder.Services.AddScoped<IPossessionRepository, EfPossessionRepository>();
 builder.Services.AddScoped<RebuildPossessionsForAsset>();
 builder.Services.AddScoped<SyncPossessionCurrencies>();
+builder.Services.AddScoped<RefreshUserPortfolio>();
 builder.Services.AddScoped<AddMovement>();
 builder.Services.AddScoped<UpdateMovement>();
 builder.Services.AddScoped<DeleteMovement>();

@@ -1,34 +1,24 @@
-﻿using Microsoft.AspNetCore.Mvc;
-using ZZApp.Application.ExchangeRates;
-using MyFinances.Logic.Interfaces;
-using MyFinances.Logic.Models;
-using Microsoft.AspNetCore.Identity;
-using ZZApp.Infrastructure.Identity;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using ZZApp.Application.Common;
-using ZZApp.Application.MarketPrices;
+using ZZApp.Application.ExchangeRates;
 using ZZApp.Application.Possessions;
 using ZZApp.Domain;
+using ZZApp.Infrastructure.Identity;
 using ZZApp.Web.Configuration;
 
 namespace ZZApp.Web.Controllers;
 
 public class HistoricController(
-    IAssetService assetService,
-    ImportHistoricPrices importHistoricPrices,
-    IMarketDataService marketDataService,
-    RebuildPossessionsForAsset rebuildPossessions,
+    RefreshUserPortfolio refreshUserPortfolio,
     SyncPossessionCurrencies syncPossessionCurrencies,
     UpdateExchangeRates updateExchangeRates,
-    IMovementService movementService,
     UserManager<ApplicationUser> userManager,
     MarketHours marketHours,
     IClock clock,
     IOptions<AppConfig> appConfig) : Controller
 {
-    private readonly IAssetService _assetService = assetService;
-    private readonly IMarketDataService _marketDataService = marketDataService;
-    private readonly IMovementService _movementService = movementService;
     private readonly UserManager<ApplicationUser> _userManager = userManager;
     private readonly MarketHoursConfig _marketHoursConfig = appConfig.Value.MarketHours;
 
@@ -47,7 +37,7 @@ public class HistoricController(
     }
 
     [HttpPost]
-    public async Task<IActionResult> CompleteAllAssets()
+    public async Task<IActionResult> CompleteAllAssets(CancellationToken cancellationToken = default)
     {
         try
         {
@@ -57,53 +47,20 @@ public class HistoricController(
                 return Unauthorized();
             }
 
-            var userAssetIds = await _movementService.GetAssetIdsByUserAsync(user.Id);
-            var assets = await _assetService.GetAssetsByIdsAsync(userAssetIds);
+            var result = await refreshUserPortfolio.ExecuteAsync(user.Id, cancellationToken);
 
-            // Usar la fecha efectiva basada en el estado del mercado
-            var now = clock.UtcNow;
-            var effectiveDate = marketHours.EffectiveDataDateAt(now);
-            var isMarketOpen = marketHours.IsOpenAt(now);
-
-            var statusMessage = isMarketOpen 
-                ? $"Mercado ABIERTO - Trayendo datos hasta: {effectiveDate:yyyy-MM-dd} (día hábil anterior)" 
-                : $"Mercado CERRADO - Trayendo datos hasta: {effectiveDate:yyyy-MM-dd} (incluye día actual)";
-
-            foreach (var asset in assets)
-            {
-                var lastData = await _marketDataService.GetLastMarketDataAsync(asset.Id);
-
-                if (lastData != null && lastData.Date >= effectiveDate)
-                {
-                    continue; // Skip if data is already up to date
-                }
-
-                DateTime dateFrom = new(2020, 1, 1);
-                if (lastData != null)
-                {
-                    dateFrom = lastData.Date.AddDays(1).Date;
-                }
-
-                // El servicio usa automáticamente la fecha efectiva configurada
-                await importHistoricPrices.ExecuteAsync(asset.Id, dateFrom, null);
-            }
-
-            foreach (var asset in assets)
-            {
-                await rebuildPossessions.ExecuteAsync(asset.Id, user.Id);
-            }
-
-            // Update currency information for all possessions to ensure consistency
-            await syncPossessionCurrencies.ExecuteAsync();
+            var statusMessage = result.IsMarketOpen
+                ? $"Mercado ABIERTO - Trayendo datos hasta: {result.EffectiveDate:yyyy-MM-dd} (día hábil anterior)"
+                : $"Mercado CERRADO - Trayendo datos hasta: {result.EffectiveDate:yyyy-MM-dd} (incluye día actual)";
 
             return Json(new 
             { 
                 message = $"Datos históricos completados para todos los assets y posesiones actualizadas. {statusMessage}",
                 marketStatus = new
                 {
-                    isOpen = isMarketOpen,
-                    effectiveDate = effectiveDate.ToString("yyyy-MM-dd"),
-                    currentTimeUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
+                    isOpen = result.IsMarketOpen,
+                    effectiveDate = result.EffectiveDate.ToString("yyyy-MM-dd"),
+                    currentTimeUtc = clock.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
                     openTimeUtc = _marketHoursConfig.OpenTimeUtc,
                     closeTimeUtc = _marketHoursConfig.CloseTimeUtc
                 }
