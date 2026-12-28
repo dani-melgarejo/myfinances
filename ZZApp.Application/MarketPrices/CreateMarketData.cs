@@ -11,7 +11,7 @@ public sealed class CreateMarketData(IMarketDataRepository marketData, ILogger<C
         try
         {
             var existingDates = await marketData.GetExistingDatesAsync(model.AssetId, ct);
-            if (existingDates.Contains(model.Date.Date))
+            if (existingDates.Any(existing => existing.Date == model.Date.Date))
             {
                 throw new ArgumentException(
                     $"Ya existe un registro para el asset {model.Ticker} en la fecha {model.Date:yyyy-MM-dd}");

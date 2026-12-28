@@ -15,11 +15,16 @@ public sealed class SqlServerFixture : IDisposable
         db.Database.EnsureCreated();
     }
 
-    /// <summary>Returns a new context on the fixture database.</summary>
+    /// <summary>Returns a new context on the fixture database, with the same retry options the application registers.</summary>
     public ApplicationDbContext CreateContext()
     {
         var options = new DbContextOptionsBuilder<ApplicationDbContext>()
-            .UseSqlServer(_connectionString)
+            .UseSqlServer(
+                _connectionString,
+                sqlServerOptions => sqlServerOptions.EnableRetryOnFailure(
+                    maxRetryCount: 3,
+                    maxRetryDelay: TimeSpan.FromSeconds(30),
+                    errorNumbersToAdd: null))
             .Options;
         return new ApplicationDbContext(options);
     }

@@ -50,6 +50,18 @@ public class MarketDataUseCaseTests
     }
 
     [Fact]
+    public async Task Create_rejects_a_day_whose_stored_row_has_a_time_of_day()
+    {
+        var legacy = Seed(_aaa, 2, 10m);
+        typeof(MarketData).GetProperty(nameof(MarketData.Date))!.SetValue(legacy, new DateTime(2025, 1, 2, 10, 0, 0));
+        var model = new EditMarketDataViewModel { AssetId = _aaa.Id, Ticker = "AAA", Date = Day(2), Close = 11m };
+
+        await Assert.ThrowsAsync<ArgumentException>(() => Create().ExecuteAsync(model));
+
+        Assert.Single(_marketData.Items);
+    }
+
+    [Fact]
     public async Task Create_stores_date_without_time_and_returns_view_model()
     {
         var model = new EditMarketDataViewModel
