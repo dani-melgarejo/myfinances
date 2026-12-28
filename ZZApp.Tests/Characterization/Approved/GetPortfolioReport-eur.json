@@ -1,0 +1,47 @@
+[
+  {
+    "TipoReporte": "RESUMEN POR ACTIVO",
+    "Ticker": "AAA",
+    "TenenciaInicial": 0.0000000000,
+    "TenenciaFinal": 72.0000000000,
+    "TenenciaInicialMasInversionNeta": 60.750000,
+    "GananciaPerdidaUsd": 11.2500000000,
+    "Compras": 78.750000,
+    "Ventas": 18.000000,
+    "InversionNeta": 60.750000,
+    "PorcentajeGananciaPerdida": 18.518518,
+    "SP500Rendimiento": 0.0000000000000,
+    "CurrencyCode": "EUR",
+    "CurrencySymbol": "\u20AC"
+  },
+  {
+    "TipoReporte": "RESUMEN POR ACTIVO",
+    "Ticker": "BBB",
+    "TenenciaInicial": 0.0000000000,
+    "TenenciaFinal": 42.0000000000,
+    "TenenciaInicialMasInversionNeta": 40.000000,
+    "GananciaPerdidaUsd": 2.0000000000,
+    "Compras": 40.000000,
+    "Ventas": 0.000000,
+    "InversionNeta": 40.000000,
+    "PorcentajeGananciaPerdida": 5.000000,
+    "SP500Rendimiento": 0.0000000000000,
+    "CurrencyCode": "EUR",
+    "CurrencySymbol": "\u20AC"
+  },
+  {
+    "TipoReporte": "TOTAL PORTAFOLIO",
+    "Ticker": "CONSOLIDADO",
+    "TenenciaInicial": 0.0000000000,
+    "TenenciaFinal": 114.0000000000,
+    "TenenciaInicialMasInversionNeta": 100.750000,
+    "GananciaPerdidaUsd": 13.2500000000,
+    "Compras": 118.750000,
+    "Ventas": 18.000000,
+    "InversionNeta": 100.750000,
+    "PorcentajeGananciaPerdida": 13.151364,
+    "SP500Rendimiento": 3.5700000000000,
+    "CurrencyCode": "EUR",
+    "CurrencySymbol": "\u20AC"
+  }
+]

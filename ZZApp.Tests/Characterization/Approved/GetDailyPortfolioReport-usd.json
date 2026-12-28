@@ -1,0 +1,54 @@
+[
+  {
+    "Fecha": "2025-01-02T00:00:00",
+    "TenenciaInicial": 0.0000000000,
+    "TenenciaFinal": 180.0000000000,
+    "GananciaPerdidaUsd": 0.000000,
+    "Compras": 180.000000,
+    "Ventas": 0.000000,
+    "InversionNeta": 180.000000,
+    "PorcentajeGananciaPerdida": 0.000000,
+    "SP500Rendimiento": 2.0408163265300,
+    "CurrencyCode": "USD",
+    "CurrencySymbol": "$"
+  },
+  {
+    "Fecha": "2025-01-03T00:00:00",
+    "TenenciaInicial": 180.0000000000,
+    "TenenciaFinal": 194.0000000000,
+    "GananciaPerdidaUsd": 14.000000,
+    "Compras": 0.000000,
+    "Ventas": 0.000000,
+    "InversionNeta": 0.000000,
+    "PorcentajeGananciaPerdida": 7.777777,
+    "SP500Rendimiento": 3.0612244897900,
+    "CurrencyCode": "USD",
+    "CurrencySymbol": "$"
+  },
+  {
+    "Fecha": "2025-01-06T00:00:00",
+    "TenenciaInicial": 0.0000000000,
+    "TenenciaFinal": 180.0000000000,
+    "GananciaPerdidaUsd": 122.500000,
+    "Compras": 57.500000,
+    "Ventas": 0.000000,
+    "InversionNeta": 57.500000,
+    "PorcentajeGananciaPerdida": 213.043478,
+    "SP500Rendimiento": 4.0816326530600,
+    "CurrencyCode": "USD",
+    "CurrencySymbol": "$"
+  },
+  {
+    "Fecha": "2025-01-07T00:00:00",
+    "TenenciaInicial": 180.0000000000,
+    "TenenciaFinal": 144.0000000000,
+    "GananciaPerdidaUsd": 0.000000,
+    "Compras": 0.000000,
+    "Ventas": 36.000000,
+    "InversionNeta": -36.000000,
+    "PorcentajeGananciaPerdida": 0.000000,
+    "SP500Rendimiento": 3.5714285714200,
+    "CurrencyCode": "USD",
+    "CurrencySymbol": "$"
+  }
+]

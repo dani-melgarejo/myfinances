@@ -1,0 +1,15 @@
+[
+  {
+    "Mes": "2025-01",
+    "TenenciaInicial": 0.0000000000,
+    "TenenciaFinal": 144.0000000000,
+    "GananciaPerdidaUsd": -57.500000,
+    "Compras": 237.500000,
+    "Ventas": 36.000000,
+    "InversionNeta": 201.500000,
+    "PorcentajeGananciaPerdida": -28.535980,
+    "SP500Rendimiento": 3.5714285714200,
+    "CurrencyCode": "USD",
+    "CurrencySymbol": "$"
+  }
+]

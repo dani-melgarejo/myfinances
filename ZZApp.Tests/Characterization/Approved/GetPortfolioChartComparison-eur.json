@@ -1,0 +1,22 @@
+[
+  {
+    "Fecha": "2025-01-02T00:00:00",
+    "PortfolioRendimientoAcumulado": 0.000000,
+    "SP500RendimientoAcumulado": 2.0408163265300
+  },
+  {
+    "Fecha": "2025-01-03T00:00:00",
+    "PortfolioRendimientoAcumulado": 7.777777,
+    "SP500RendimientoAcumulado": 3.0612244897900
+  },
+  {
+    "Fecha": "2025-01-06T00:00:00",
+    "PortfolioRendimientoAcumulado": -24.210526,
+    "SP500RendimientoAcumulado": 4.0816326530600
+  },
+  {
+    "Fecha": "2025-01-07T00:00:00",
+    "PortfolioRendimientoAcumulado": -28.535980,
+    "SP500RendimientoAcumulado": 3.5714285714200
+  }
+]
