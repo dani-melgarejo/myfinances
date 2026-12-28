@@ -220,7 +220,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("IsDefault");
 
-                    b.ToTable("currencies");
+                    b.ToTable("currencies", (string)null);
 
                     b.HasData(
                         new

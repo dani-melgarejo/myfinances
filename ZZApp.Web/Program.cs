@@ -6,6 +6,7 @@ using MyFinances.Logic.Configuration;
 using MyFinances.Logic.Interfaces;
 using MyFinances.Logic.Services;
 using ZZApp.Application.Assets;
+using ZZApp.Application.Currencies;
 using ZZApp.Infrastructure.Persistence.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -39,6 +40,9 @@ builder.Services.AddScoped<DeleteAsset>();
 builder.Services.AddScoped<GetAsset>();
 builder.Services.AddScoped<GetAssetsPage>();
 builder.Services.AddScoped<SearchAssets>();
+
+builder.Services.AddScoped<ICurrencyRepository, EfCurrencyRepository>();
+builder.Services.AddScoped<GetActiveCurrencies>();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {

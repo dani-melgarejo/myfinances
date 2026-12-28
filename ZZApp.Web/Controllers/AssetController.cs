@@ -1,5 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MyFinances.Logic.Interfaces;
+using ZZApp.Application.Currencies;
 using ZZApp.Application.Assets;
 using ZZApp.Web.Models;
 
@@ -12,9 +12,8 @@ public class AssetController(
     GetAsset getAsset,
     GetAssetsPage getAssetsPage,
     SearchAssets searchAssets,
-    ICurrencyService currencyService) : Controller
+    GetActiveCurrencies getActiveCurrencies) : Controller
 {
-    private readonly ICurrencyService _currencyService = currencyService;
 
     [HttpGet]
     public IActionResult Index()
@@ -125,7 +124,7 @@ public class AssetController(
     {
         try
         {
-            var currencies = await _currencyService.GetActiveCurrenciesAsync();
+            var currencies = await getActiveCurrencies.ExecuteAsync();
             var result = currencies.Select(c => new {
                 id = c.Id,
                 text = $"{c.Code} - {c.Name}",

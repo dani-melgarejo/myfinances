@@ -2,17 +2,17 @@
 using Microsoft.Extensions.Logging;
 using MyFinances.Logic.Interfaces;
 using MyFinances.Logic.Models;
+using ZZApp.Application.Currencies;
 
 namespace MyFinances.Logic.Services;
 
 public class ExchangeRateApiService(
     HttpClient httpClient,
-    ICurrencyService currencyService,
+    GetActiveCurrencies getActiveCurrencies,
     ICurrencyExchangeRateService currencyExchangeRateService,
     ILogger<ExchangeRateApiService> logger) : IExchangeRateApiService
 {
     private readonly HttpClient _httpClient = httpClient;
-    private readonly ICurrencyService _currencyService = currencyService;
     private readonly ICurrencyExchangeRateService _currencyExchangeRateService = currencyExchangeRateService;
     private readonly ILogger<ExchangeRateApiService> _logger = logger;
     
@@ -78,7 +78,7 @@ public class ExchangeRateApiService(
             }
 
             // Get all active currencies from our database
-            var currencies = await _currencyService.GetActiveCurrenciesAsync();
+            var currencies = await getActiveCurrencies.ExecuteAsync();
             var currencyMap = currencies.ToDictionary(c => c.Code, c => c.Id);
 
             // Get USD currency ID (our base currency)

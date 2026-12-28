@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using ZZApp.Application.Currencies;
 using MyFinances.Logic.Interfaces;
 using MyFinances.Logic.Models;
 using Microsoft.AspNetCore.Identity;
@@ -8,11 +9,10 @@ namespace ZZApp.Web.Controllers;
 
 public class StocksController(
     IMovementService movementService,
-    ICurrencyService currencyService,
+    GetActiveCurrencies getActiveCurrencies,
     UserManager<ApplicationUser> userManager) : Controller
 {
     private readonly IMovementService _movementService = movementService;
-    private readonly ICurrencyService _currencyService = currencyService;
     private readonly UserManager<ApplicationUser> _userManager = userManager;
 
     [HttpGet]
@@ -48,7 +48,7 @@ public class StocksController(
     {
         try
         {
-            var currencies = await _currencyService.GetActiveCurrenciesAsync();
+            var currencies = await getActiveCurrencies.ExecuteAsync();
             var result = currencies.Select(c => new {
                 id = c.Id,
                 text = $"{c.Code} - {c.Name}",
