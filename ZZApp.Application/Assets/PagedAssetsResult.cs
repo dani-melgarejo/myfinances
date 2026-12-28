@@ -1,4 +1,4 @@
-﻿namespace MyFinances.Logic.Models;
+﻿namespace ZZApp.Application.Assets;
 
 public class PagedAssetsResult<T>(IEnumerable<T> items)
 {

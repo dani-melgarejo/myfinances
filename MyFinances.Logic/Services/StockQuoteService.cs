@@ -97,10 +97,7 @@ public class StockQuoteService(
             if (asset == null)
             {
                 // Crear nuevo asset si no existe
-                asset = new Asset
-                {
-                    Ticker = ticker.ToUpper()
-                };
+                asset = Asset.Create(ticker, null);
 
                 _context.Assets.Add(asset);
                 await _context.SaveChangesAsync();

@@ -16,9 +16,9 @@ public static class PortfolioSeed
     {
         db.Users.Add(new ApplicationUser { Id = UserId, UserName = "u1", Name = "User One" });
 
-        var aaa = new Asset { Ticker = "AAA", CurrencyId = null };
-        var bbb = new Asset { Ticker = "BBB", CurrencyId = 2 };
-        var sp500 = new Asset { Ticker = "^GSPC", CurrencyId = null };
+        var aaa = Asset.Create("AAA", null);
+        var bbb = Asset.Create("BBB", 2);
+        var sp500 = Asset.Create("^GSPC", null);
         db.Assets.AddRange(aaa, bbb, sp500);
         await db.SaveChangesAsync();
 

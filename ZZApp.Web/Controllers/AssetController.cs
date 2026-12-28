@@ -1,15 +1,19 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using MyFinances.Logic.Interfaces;
+using ZZApp.Application.Assets;
 using ZZApp.Web.Models;
 
 namespace ZZApp.Web.Controllers;
 
 public class AssetController(
-    IAssetService assetService, 
-    IHistoricService historicService,
+    AddAsset addAsset,
+    UpdateAsset updateAsset,
+    DeleteAsset deleteAsset,
+    GetAsset getAsset,
+    GetAssetsPage getAssetsPage,
+    SearchAssets searchAssets,
     ICurrencyService currencyService) : Controller
 {
-    private readonly IAssetService _assetService = assetService;
     private readonly ICurrencyService _currencyService = currencyService;
 
     [HttpGet]
@@ -25,7 +29,7 @@ public class AssetController(
         {
             try
             {
-                await _assetService.AddAssetAsync(model.Ticker, model.CurrencyId);
+                await addAsset.ExecuteAsync(model.Ticker, model.CurrencyId);
                 TempData["Success"] = "Asset creado correctamente.";
                 return RedirectToAction("Index");
             }
@@ -43,7 +47,7 @@ public class AssetController(
     {
         try
         {
-            var asset = await _assetService.GetAssetByIdAsync(id);
+            var asset = await getAsset.ExecuteAsync(id);
             if (asset == null)
             {
                 TempData["Error"] = "Asset no encontrado.";
@@ -75,7 +79,7 @@ public class AssetController(
         {
             try
             {
-                var success = await _assetService.UpdateAssetAsync(model.Id, model.Ticker, model.CurrencyId);
+                var success = await updateAsset.ExecuteAsync(model.Id, model.Ticker, model.CurrencyId);
                 if (success)
                 {
                     TempData["Success"] = "Asset actualizado correctamente.";
@@ -100,7 +104,7 @@ public class AssetController(
     {
         try
         {
-            var success = await _assetService.DeleteAssetAsync(id);
+            var success = await deleteAsset.ExecuteAsync(id);
             if (success)
             {
                 return Json(new { success = true, message = "Asset eliminado correctamente." });
@@ -143,7 +147,7 @@ public class AssetController(
     {
         try
         {
-            var result = await _assetService.GetAssetsPagedAsync(page, perPage);
+            var result = await getAssetsPage.ExecuteAsync(page, perPage);
 
             var response = new
             {
@@ -169,7 +173,7 @@ public class AssetController(
     {
         try
         {
-            var assets = await _assetService.SearchAssetsAsync(q, 10);
+            var assets = await searchAssets.ExecuteAsync(q, 10);
             var data = assets.Select(a => new { 
                 id = a.Id, 
                 text = $"{a.Ticker} ({a.Currency?.Code ?? "USD"})" 

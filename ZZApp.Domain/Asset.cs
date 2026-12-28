@@ -1,37 +1,33 @@
-﻿namespace ZZApp.Domain;
+namespace ZZApp.Domain;
 
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-
-[Table("assets")]
 public class Asset
 {
-    [Key]
-    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-    public int Id { get; set; }
+    private Asset()
+    {
+    }
 
-    [Column(TypeName = "varchar(10)")]
-    public required string Ticker { get; set; }
+    public int Id { get; private set; }
+
+    public string Ticker { get; private set; } = string.Empty;
 
     // Currency relationship - nullable for backward compatibility (null = USD)
-    [Column("currency_id")]
-    public int? CurrencyId { get; set; }
+    public int? CurrencyId { get; private set; }
 
-    [ForeignKey(nameof(CurrencyId))]
-    public Currency? Currency { get; set; }
+    public Currency? Currency { get; private set; }
+
+    /// <summary>Creates an asset; the ticker is stored in upper case.</summary>
+    public static Asset Create(string ticker, int? currencyId) =>
+        new() { Ticker = ticker.ToUpper(), CurrencyId = currencyId };
+
+    /// <summary>Changes ticker and currency; the ticker is stored in upper case.</summary>
+    public void Update(string ticker, int? currencyId)
+    {
+        Ticker = ticker.ToUpper();
+        CurrencyId = currencyId;
+    }
 
     public override string ToString()
     {
         return $"Asset(Id={Id}, Ticker=\"{Ticker}\", CurrencyId={CurrencyId})";
-    }
-
-    public Dictionary<string, object?> ToDict()
-    {
-        return new Dictionary<string, object?>
-        {
-            { "id", Id },
-            { "ticker", Ticker },
-            { "currency_id", CurrencyId }
-        };
     }
 }

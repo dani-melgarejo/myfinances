@@ -5,6 +5,8 @@ using ZZApp.Infrastructure.Identity;
 using MyFinances.Logic.Configuration;
 using MyFinances.Logic.Interfaces;
 using MyFinances.Logic.Services;
+using ZZApp.Application.Assets;
+using ZZApp.Infrastructure.Persistence.Repositories;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +31,14 @@ builder.Services.AddScoped<IStockQuoteService, StockQuoteService>();
 builder.Services.AddScoped<ICurrencyService, CurrencyService>();
 builder.Services.AddScoped<ICurrencyExchangeRateService, CurrencyExchangeRateService>();
 builder.Services.AddScoped<IExchangeRateApiService, ExchangeRateApiService>();
+
+builder.Services.AddScoped<IAssetRepository, EfAssetRepository>();
+builder.Services.AddScoped<AddAsset>();
+builder.Services.AddScoped<UpdateAsset>();
+builder.Services.AddScoped<DeleteAsset>();
+builder.Services.AddScoped<GetAsset>();
+builder.Services.AddScoped<GetAssetsPage>();
+builder.Services.AddScoped<SearchAssets>();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {

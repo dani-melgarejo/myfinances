@@ -16,6 +16,8 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+
         // MarketData configuration
         modelBuilder.Entity<MarketData>()
             .Property(m => m.Close)
@@ -32,13 +34,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
 
         modelBuilder.Entity<Currency>()
             .HasIndex(c => c.IsDefault);
-
-        // Asset-Currency relationship (optional)
-        modelBuilder.Entity<Asset>()
-            .HasOne(a => a.Currency)
-            .WithMany(c => c.Assets)
-            .HasForeignKey(a => a.CurrencyId)
-            .OnDelete(DeleteBehavior.SetNull);
 
         // MarketData-Currency relationship (optional)
         modelBuilder.Entity<MarketData>()

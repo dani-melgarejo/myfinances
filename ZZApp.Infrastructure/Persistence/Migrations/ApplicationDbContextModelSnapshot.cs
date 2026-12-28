@@ -175,7 +175,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CurrencyId");
 
-                    b.ToTable("assets");
+                    b.ToTable("assets", (string)null);
                 });
 
             modelBuilder.Entity("ZZApp.Domain.Currency", b =>
