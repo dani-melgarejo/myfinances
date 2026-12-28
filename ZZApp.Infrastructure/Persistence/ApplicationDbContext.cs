@@ -18,24 +18,12 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
 
-        // Movement-Currency relationship (optional)
-        modelBuilder.Entity<Movement>()
-            .HasOne(m => m.Currency)
-            .WithMany(c => c.Movements)
-            .HasForeignKey(m => m.CurrencyId)
-            .OnDelete(DeleteBehavior.SetNull);
-
         // Possession-Currency relationship (optional)
         modelBuilder.Entity<Possession>()
             .HasOne(p => p.Currency)
             .WithMany(c => c.Possessions)
             .HasForeignKey(p => p.CurrencyId)
             .OnDelete(DeleteBehavior.SetNull);
-
-        modelBuilder.Entity<Movement>()
-            .HasOne<ApplicationUser>()
-            .WithMany()
-            .HasForeignKey(m => m.UserId);
 
         modelBuilder.Entity<Possession>()
             .HasOne<ApplicationUser>()

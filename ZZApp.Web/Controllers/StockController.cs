@@ -1,18 +1,21 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ZZApp.Application.Currencies;
-using MyFinances.Logic.Interfaces;
-using MyFinances.Logic.Models;
+using ZZApp.Application.Movements;
+using ZZApp.Domain;
 using Microsoft.AspNetCore.Identity;
 using ZZApp.Infrastructure.Identity;
 
 namespace ZZApp.Web.Controllers;
 
 public class StocksController(
-    IMovementService movementService,
+    AddMovement addMovement,
+    UpdateMovement updateMovement,
+    DeleteMovement deleteMovement,
+    GetMovement getMovement,
+    GetMovementsPage getMovementsPage,
     GetActiveCurrencies getActiveCurrencies,
     UserManager<ApplicationUser> userManager) : Controller
 {
-    private readonly IMovementService _movementService = movementService;
     private readonly UserManager<ApplicationUser> _userManager = userManager;
 
     [HttpGet]
@@ -34,7 +37,7 @@ public class StocksController(
             var user = await _userManager.GetUserAsync(User);
             filter.UserId = user?.Id;
 
-            var result = await _movementService.GetMovementsPagedAsync(filter);
+            var result = await getMovementsPage.ExecuteAsync(filter);
             return Json(new { success = true, data = result });
         }
         catch (Exception ex)
@@ -85,7 +88,7 @@ public class StocksController(
                     return RedirectToAction("Login", "Account");
                 }
 
-                await _movementService.AddMovementAsync(
+                await addMovement.ExecuteAsync(
                     model.AssetId,
                     model.Operation,
                     model.Date,
@@ -100,6 +103,10 @@ public class StocksController(
                 return RedirectToAction("Index");
             }
         }
+        catch (DomainException ex)
+        {
+            TempData["Error"] = ex.Message;
+        }
         catch (Exception ex)
         {
             TempData["Error"] = $"Error al registrar la operación: {ex.Message}";
@@ -113,7 +120,7 @@ public class StocksController(
     {
         try
         {
-            var movement = await _movementService.GetMovementByIdAsync(id);
+            var movement = await getMovement.ExecuteAsync(id);
 
             if (movement == null)
             {
@@ -141,7 +148,7 @@ public class StocksController(
 
         try
         {
-            var success = await _movementService.UpdateMovementAsync(model);
+            var success = await updateMovement.ExecuteAsync(model);
 
             if (success)
             {
@@ -153,6 +160,11 @@ public class StocksController(
                 TempData["Error"] = "No se pudo actualizar la operación.";
                 return View(model);
             }
+        }
+        catch (DomainException ex)
+        {
+            TempData["Error"] = ex.Message;
+            return View("CreateOrEdit", model);
         }
         catch (Exception ex)
         {
@@ -166,7 +178,7 @@ public class StocksController(
     {
         try
         {
-            var success = await _movementService.DeleteMovementAsync(id);
+            var success = await deleteMovement.ExecuteAsync(id);
 
             if (success)
             {
@@ -188,7 +200,7 @@ public class StocksController(
     {
         try
         {
-            var movement = await _movementService.GetMovementByIdAsync(id);
+            var movement = await getMovement.ExecuteAsync(id);
 
             if (movement == null)
             {

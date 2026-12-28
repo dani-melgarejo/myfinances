@@ -50,15 +50,7 @@ public static class PortfolioSeed
         }
     }
 
-    private static Movement NewMovement(Asset asset, int day, int operation, decimal quantity, decimal price) => new()
-    {
-        AssetId = asset.Id,
-        Operation = operation,
-        Date = Day(day),
-        Quantity = quantity,
-        Price = price,
-        Type = 0,
-        CurrencyId = asset.CurrencyId,
-        UserId = UserId
-    };
+    private static Movement NewMovement(Asset asset, int day, int operation, decimal quantity, decimal price) =>
+        Movement.Create(
+            asset.Id, (MovementOperation)operation, Day(day), quantity, price, MovementType.Stock, asset.CurrencyId, UserId);
 }

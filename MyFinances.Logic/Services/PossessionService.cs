@@ -3,13 +3,17 @@ using Microsoft.Extensions.Logging;
 using ZZApp.Domain;
 using ZZApp.Infrastructure.Persistence;
 using MyFinances.Logic.Interfaces;
+using ZZApp.Application.Possessions;
 
 namespace MyFinances.Logic.Services;
 
-public class PossessionService(ApplicationDbContext context, ILogger<PossessionService> logger) : IPossessionService
+public class PossessionService(ApplicationDbContext context, ILogger<PossessionService> logger) : IPossessionService, IPossessionRebuilder
 {
     private readonly ApplicationDbContext _context = context;
     private readonly ILogger<PossessionService> _logger = logger;
+
+    public Task RebuildForAssetAsync(int assetId, string userId, CancellationToken ct) =>
+        UpdatePossessionsForAssetAsync(assetId, userId);
 
     public async Task UpdatePossessionsForAssetAsync(int assetId, string userId)
     {
@@ -65,7 +69,7 @@ public class PossessionService(ApplicationDbContext context, ILogger<PossessionS
                 // Calcular la cantidad acumulada hasta esta fecha
                 var quantityUntilDate = movements
                     .Where(m => m.Date <= marketData.Date)
-                    .Sum(m => m.Operation == 0 ? m.Quantity : -m.Quantity);
+                    .Sum(m => m.SignedQuantity);
 
                 // Calcular el precio total (cantidad * precio de cierre)
                 var totalPrice = quantityUntilDate * marketData.Close;
@@ -119,11 +123,11 @@ public class PossessionService(ApplicationDbContext context, ILogger<PossessionS
             {
                 g.Key.AssetId,
                 g.Key.Date,
-                TotalPurchases = g.Where(m => m.Operation == 0)
+                TotalPurchases = g.Where(m => m.Operation == MovementOperation.Buy)
                                  .Sum(m => m.Quantity * m.Price),
-                TotalSales = g.Where(m => m.Operation == 1)
+                TotalSales = g.Where(m => m.Operation == MovementOperation.Sell)
                              .Sum(m => m.Quantity * m.Price),
-                NetQuantityChange = g.Sum(m => m.Operation == 0 ? m.Quantity : -m.Quantity)
+                NetQuantityChange = g.Sum(m => m.Operation == MovementOperation.Buy ? m.Quantity : -m.Quantity)
             })
             .ToListAsync();
 

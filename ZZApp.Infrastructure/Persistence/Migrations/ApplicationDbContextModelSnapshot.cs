@@ -548,7 +548,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("movements");
+                    b.ToTable("movements", (string)null);
                 });
 
             modelBuilder.Entity("ZZApp.Domain.Possession", b =>

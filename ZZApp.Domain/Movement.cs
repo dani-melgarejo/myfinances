@@ -1,59 +1,95 @@
-﻿namespace ZZApp.Domain;
+namespace ZZApp.Domain;
 
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-
-[Table("movements")]
 public class Movement
 {
-    [Key]
-    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-    public int Id { get; set; }
+    private Movement()
+    {
+    }
 
-    [Column("asset_id")]
-    public int AssetId { get; set; }
+    public int Id { get; private set; }
 
-    [ForeignKey(nameof(AssetId))]
-    public Asset? Asset { get; set; }
+    public int AssetId { get; private set; }
 
-    public int Operation { get; set; }
+    public Asset? Asset { get; private set; }
 
-    public DateTime Date { get; set; }
+    public MovementOperation Operation { get; private set; }
 
-    [Column(TypeName = "decimal(10,4)")]
-    public decimal Quantity { get; set; }
+    public DateTime Date { get; private set; }
 
-    [Column(TypeName = "decimal(10,3)")]
-    public decimal Price { get; set; }
+    public decimal Quantity { get; private set; }
 
-    public int Type { get; set; }
+    public decimal Price { get; private set; }
+
+    public MovementType Type { get; private set; }
 
     // Currency relationship - nullable for backward compatibility (null = USD)
-    [Column("currency_id")]
-    public int? CurrencyId { get; set; }
+    public int? CurrencyId { get; private set; }
 
-    [ForeignKey(nameof(CurrencyId))]
-    public Currency? Currency { get; set; }
+    public Currency? Currency { get; private set; }
 
-    public string? UserId { get; set; }
+    public string? UserId { get; private set; }
+
+    /// <summary>Quantity as it affects the holding: positive for a buy, negative for anything else.</summary>
+    public decimal SignedQuantity => Operation == MovementOperation.Buy ? Quantity : -Quantity;
+
+    /// <summary>Creates a movement; the date keeps its time of day. Throws <see cref="DomainException"/> when the quantity is not greater than zero or the price is negative.</summary>
+    public static Movement Create(
+        int assetId,
+        MovementOperation operation,
+        DateTime date,
+        decimal quantity,
+        decimal price,
+        MovementType type,
+        int? currencyId,
+        string? userId)
+    {
+        EnsureValid(quantity, price);
+
+        return new Movement
+        {
+            AssetId = assetId,
+            Operation = operation,
+            Date = date,
+            Quantity = quantity,
+            Price = price,
+            Type = type,
+            CurrencyId = currencyId,
+            UserId = userId
+        };
+    }
+
+    /// <summary>Changes everything but the owner; the date is stored without time. Throws <see cref="DomainException"/> under the same rules as <see cref="Create"/>.</summary>
+    public void Update(
+        int assetId,
+        MovementOperation operation,
+        DateTime date,
+        decimal quantity,
+        decimal price,
+        MovementType type,
+        int? currencyId)
+    {
+        EnsureValid(quantity, price);
+
+        AssetId = assetId;
+        Operation = operation;
+        Date = date.Date;
+        Quantity = quantity;
+        Price = price;
+        Type = type;
+        CurrencyId = currencyId;
+    }
 
     public override string ToString()
     {
         return $"Movements(AssetId={AssetId}, Operation={Operation}, Date={Date}, CurrencyId={CurrencyId})";
     }
 
-    public Dictionary<string, object?> ToDict()
+    private static void EnsureValid(decimal quantity, decimal price)
     {
-        return new Dictionary<string, object?>
-        {
-            { "id", Id },
-            { "asset_id", AssetId },
-            { "operation", Operation },
-            { "date", Date.ToString("yyyy-MM-dd") },
-            { "quantity", Quantity },
-            { "price", Price },
-            { "type", Type },
-            { "currency_id", CurrencyId }
-        };
+        if (quantity <= 0)
+            throw new DomainException("La cantidad debe ser mayor que cero.");
+
+        if (price < 0)
+            throw new DomainException("El precio no puede ser negativo.");
     }
 }

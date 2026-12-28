@@ -11,6 +11,8 @@ using ZZApp.Application.Common;
 using ZZApp.Application.Currencies;
 using ZZApp.Application.ExchangeRates;
 using ZZApp.Application.MarketPrices;
+using ZZApp.Application.Movements;
+using ZZApp.Application.Possessions;
 using ZZApp.Infrastructure.ExchangeRates;
 using ZZApp.Infrastructure.MarketPrices;
 using ZZApp.Infrastructure.Persistence.Repositories;
@@ -65,6 +67,14 @@ builder.Services.AddScoped<IMarketPriceProvider, YahooMarketPriceProvider>();
 builder.Services.AddScoped<ImportHistoricPrices>();
 builder.Services.AddScoped<GetStockQuotes>();
 builder.Services.AddScoped<SaveStockQuotes>();
+
+builder.Services.AddScoped<IMovementRepository, EfMovementRepository>();
+builder.Services.AddScoped<IPossessionRebuilder, PossessionService>();
+builder.Services.AddScoped<AddMovement>();
+builder.Services.AddScoped<UpdateMovement>();
+builder.Services.AddScoped<DeleteMovement>();
+builder.Services.AddScoped<GetMovement>();
+builder.Services.AddScoped<GetMovementsPage>();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
