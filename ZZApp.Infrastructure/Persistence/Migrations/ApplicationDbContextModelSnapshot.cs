@@ -470,7 +470,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         .IsUnique()
                         .HasFilter("IsLatest = 1");
 
-                    b.ToTable("currency_exchange_rates");
+                    b.ToTable("currency_exchange_rates", (string)null);
                 });
 
             modelBuilder.Entity("ZZApp.Domain.MarketData", b =>

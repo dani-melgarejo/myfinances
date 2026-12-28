@@ -58,32 +58,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
             .WithMany()
             .HasForeignKey(p => p.UserId);
 
-        // CurrencyExchangeRate configuration
-        modelBuilder.Entity<CurrencyExchangeRate>()
-            .HasOne(cer => cer.FromCurrency)
-            .WithMany(c => c.FromExchangeRates)
-            .HasForeignKey(cer => cer.FromCurrencyId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        modelBuilder.Entity<CurrencyExchangeRate>()
-            .HasOne(cer => cer.ToCurrency)
-            .WithMany(c => c.ToExchangeRates)
-            .HasForeignKey(cer => cer.ToCurrencyId)
-            .OnDelete(DeleteBehavior.Restrict);
-
-        // Index for performance on exchange rates
-        modelBuilder.Entity<CurrencyExchangeRate>()
-            .HasIndex(cer => new { cer.FromCurrencyId, cer.ToCurrencyId, cer.IsLatest });
-
-        modelBuilder.Entity<CurrencyExchangeRate>()
-            .HasIndex(cer => new { cer.Date, cer.IsLatest });
-
-        // Ensure unique latest rate per currency pair
-        modelBuilder.Entity<CurrencyExchangeRate>()
-            .HasIndex(cer => new { cer.FromCurrencyId, cer.ToCurrencyId, cer.IsLatest })
-            .HasFilter("IsLatest = 1")
-            .IsUnique();
-
         base.OnModelCreating(modelBuilder);
     }
 }

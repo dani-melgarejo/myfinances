@@ -1,67 +1,52 @@
 ﻿namespace ZZApp.Domain;
 
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-
-[Table("currency_exchange_rates")]
 public class CurrencyExchangeRate
 {
-    [Key]
-    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; set; }
 
-    [Column("from_currency_id")]
-    [Required]
     public int FromCurrencyId { get; set; }
 
-    [ForeignKey(nameof(FromCurrencyId))]
     public Currency FromCurrency { get; set; } = null!;
 
-    [Column("to_currency_id")]
-    [Required]
     public int ToCurrencyId { get; set; }
 
-    [ForeignKey(nameof(ToCurrencyId))]
     public Currency ToCurrency { get; set; } = null!;
 
-    [Required]
-    [Column(TypeName = "decimal(18,8)")]
     public decimal Rate { get; set; }
 
-    [Required]
     public DateTime Date { get; set; }
 
-    [Required]
     public bool IsLatest { get; set; } = false;
 
-    [Required]
     public DateTime CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }
 
     // Source of the exchange rate (Yahoo, API, Manual, etc.)
-    [Column(TypeName = "varchar(50)")]
-    [MaxLength(50)]
     public string? Source { get; set; }
+
+    /// <summary>Creates the rate that becomes the latest one for its currency pair, dated on the UTC day of <paramref name="utcNow"/>.</summary>
+    public static CurrencyExchangeRate CreateLatest(int fromCurrencyId, int toCurrencyId, decimal rate, string? source, DateTime utcNow) =>
+        new()
+        {
+            FromCurrencyId = fromCurrencyId,
+            ToCurrencyId = toCurrencyId,
+            Rate = rate,
+            Date = utcNow.Date,
+            IsLatest = true,
+            Source = source,
+            CreatedAt = utcNow
+        };
+
+    /// <summary>Marks the rate as no longer the latest one for its currency pair.</summary>
+    public void Demote(DateTime utcNow)
+    {
+        IsLatest = false;
+        UpdatedAt = utcNow;
+    }
 
     public override string ToString()
     {
         return $"CurrencyExchangeRate(FromCurrencyId={FromCurrencyId}, ToCurrencyId={ToCurrencyId}, Rate={Rate}, Date={Date}, IsLatest={IsLatest})";
-    }
-
-    public Dictionary<string, object?> ToDict()
-    {
-        return new Dictionary<string, object?>
-        {
-            { "id", Id },
-            { "from_currency_id", FromCurrencyId },
-            { "to_currency_id", ToCurrencyId },
-            { "rate", Rate },
-            { "date", Date.ToString("yyyy-MM-dd") },
-            { "is_latest", IsLatest },
-            { "source", Source },
-            { "created_at", CreatedAt },
-            { "updated_at", UpdatedAt }
-        };
     }
 }

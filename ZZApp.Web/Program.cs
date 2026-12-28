@@ -6,8 +6,11 @@ using MyFinances.Logic.Configuration;
 using MyFinances.Logic.Interfaces;
 using MyFinances.Logic.Services;
 using ZZApp.Application.Assets;
+using ZZApp.Application.Common;
 using ZZApp.Application.Currencies;
+using ZZApp.Application.ExchangeRates;
 using ZZApp.Infrastructure.Persistence.Repositories;
+using ZZApp.Infrastructure.Time;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -43,6 +46,9 @@ builder.Services.AddScoped<SearchAssets>();
 
 builder.Services.AddScoped<ICurrencyRepository, EfCurrencyRepository>();
 builder.Services.AddScoped<GetActiveCurrencies>();
+
+builder.Services.AddSingleton<IClock, SystemClock>();
+builder.Services.AddScoped<IExchangeRateRepository, EfExchangeRateRepository>();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
