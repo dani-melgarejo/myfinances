@@ -5,37 +5,42 @@ using MyFinances.Logic.Models;
 using Microsoft.AspNetCore.Identity;
 using ZZApp.Infrastructure.Identity;
 using Microsoft.Extensions.Options;
-using MyFinances.Logic.Configuration;
+using ZZApp.Application.Common;
+using ZZApp.Application.MarketPrices;
+using ZZApp.Domain;
+using ZZApp.Web.Configuration;
 
 namespace ZZApp.Web.Controllers;
 
 public class HistoricController(
     IAssetService assetService,
-    IHistoricService historicService,
+    ImportHistoricPrices importHistoricPrices,
     IMarketDataService marketDataService,
     IPossessionService possessionService,
     UpdateExchangeRates updateExchangeRates,
     IMovementService movementService,
     UserManager<ApplicationUser> userManager,
+    MarketHours marketHours,
+    IClock clock,
     IOptions<AppConfig> appConfig) : Controller
 {
     private readonly IAssetService _assetService = assetService;
-    private readonly IHistoricService _historicService = historicService;
     private readonly IMarketDataService _marketDataService = marketDataService;
     private readonly IPossessionService possessionService = possessionService;
     private readonly IMovementService _movementService = movementService;
     private readonly UserManager<ApplicationUser> _userManager = userManager;
-    private readonly MarketHoursConfig _marketHours = appConfig.Value.MarketHours;
+    private readonly MarketHoursConfig _marketHoursConfig = appConfig.Value.MarketHours;
 
     [HttpGet]
     public IActionResult Index()
     {
         // Pasar información del mercado a la vista
-        ViewBag.IsMarketOpen = _marketHours.IsMarketOpen();
-        ViewBag.EffectiveDataDate = _marketHours.GetEffectiveDataDate();
-        ViewBag.MarketOpenTimeUtc = _marketHours.OpenTimeUtc;
-        ViewBag.MarketCloseTimeUtc = _marketHours.CloseTimeUtc;
-        ViewBag.CurrentTimeUtc = DateTime.UtcNow;
+        var now = clock.UtcNow;
+        ViewBag.IsMarketOpen = marketHours.IsOpenAt(now);
+        ViewBag.EffectiveDataDate = marketHours.EffectiveDataDateAt(now);
+        ViewBag.MarketOpenTimeUtc = _marketHoursConfig.OpenTimeUtc;
+        ViewBag.MarketCloseTimeUtc = _marketHoursConfig.CloseTimeUtc;
+        ViewBag.CurrentTimeUtc = now;
         
         return View();
     }
@@ -55,8 +60,9 @@ public class HistoricController(
             var assets = await _assetService.GetAssetsByIdsAsync(userAssetIds);
 
             // Usar la fecha efectiva basada en el estado del mercado
-            var effectiveDate = _marketHours.GetEffectiveDataDate();
-            var isMarketOpen = _marketHours.IsMarketOpen();
+            var now = clock.UtcNow;
+            var effectiveDate = marketHours.EffectiveDataDateAt(now);
+            var isMarketOpen = marketHours.IsOpenAt(now);
 
             var statusMessage = isMarketOpen 
                 ? $"Mercado ABIERTO - Trayendo datos hasta: {effectiveDate:yyyy-MM-dd} (día hábil anterior)" 
@@ -78,7 +84,7 @@ public class HistoricController(
                 }
 
                 // El servicio usa automáticamente la fecha efectiva configurada
-                await _historicService.GetPostsAsync(asset.Id, dateFrom, null);
+                await importHistoricPrices.ExecuteAsync(asset.Id, dateFrom, null);
             }
 
             foreach (var asset in assets)
@@ -97,8 +103,8 @@ public class HistoricController(
                     isOpen = isMarketOpen,
                     effectiveDate = effectiveDate.ToString("yyyy-MM-dd"),
                     currentTimeUtc = DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
-                    openTimeUtc = _marketHours.OpenTimeUtc,
-                    closeTimeUtc = _marketHours.CloseTimeUtc
+                    openTimeUtc = _marketHoursConfig.OpenTimeUtc,
+                    closeTimeUtc = _marketHoursConfig.CloseTimeUtc
                 }
             });
         }

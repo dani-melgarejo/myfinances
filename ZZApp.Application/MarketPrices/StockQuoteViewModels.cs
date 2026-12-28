@@ -1,4 +1,4 @@
-﻿namespace MyFinances.Logic.Models;
+namespace ZZApp.Application.MarketPrices;
 
 public class StockQuoteRequestViewModel
 {

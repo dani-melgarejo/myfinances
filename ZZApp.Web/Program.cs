@@ -2,7 +2,8 @@
 using Microsoft.EntityFrameworkCore;
 using ZZApp.Infrastructure.Persistence;
 using ZZApp.Infrastructure.Identity;
-using MyFinances.Logic.Configuration;
+using ZZApp.Domain;
+using ZZApp.Web.Configuration;
 using MyFinances.Logic.Interfaces;
 using MyFinances.Logic.Services;
 using ZZApp.Application.Assets;
@@ -11,6 +12,7 @@ using ZZApp.Application.Currencies;
 using ZZApp.Application.ExchangeRates;
 using ZZApp.Application.MarketPrices;
 using ZZApp.Infrastructure.ExchangeRates;
+using ZZApp.Infrastructure.MarketPrices;
 using ZZApp.Infrastructure.Persistence.Repositories;
 using ZZApp.Infrastructure.Time;
 
@@ -20,7 +22,6 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
-builder.Services.AddHttpClient<HistoricService>();
 builder.Services.AddHttpClient<IExchangeRateProvider, ExchangeRateApiProvider>();
 
 // Configurar opciones de configuración
@@ -29,11 +30,9 @@ builder.Services.Configure<AppConfig>(builder.Configuration);
 // Registrar tus servicios
 builder.Services.AddScoped<IMovementService, MovementService>();
 builder.Services.AddScoped<IAssetService, AssetService>();
-builder.Services.AddScoped<IHistoricService, HistoricService>();
 builder.Services.AddScoped<IMarketDataService, MarketDataService>();
 builder.Services.AddScoped<IPossessionService, PossessionService>();
 builder.Services.AddScoped<IPortfolioReportService, PortfolioReportService>();
-builder.Services.AddScoped<IStockQuoteService, StockQuoteService>();
 builder.Services.AddScoped<ICurrencyService, CurrencyService>();
 
 builder.Services.AddScoped<IAssetRepository, EfAssetRepository>();
@@ -58,6 +57,14 @@ builder.Services.AddScoped<GetMarketData>();
 builder.Services.AddScoped<CreateMarketData>();
 builder.Services.AddScoped<UpdateMarketData>();
 builder.Services.AddScoped<DeleteMarketData>();
+var marketHoursConfig = builder.Configuration.GetSection("MarketHours").Get<MarketHoursConfig>() ?? new MarketHoursConfig();
+builder.Services.AddSingleton(new MarketHours(
+    TimeSpan.Parse(marketHoursConfig.OpenTimeUtc),
+    TimeSpan.Parse(marketHoursConfig.CloseTimeUtc)));
+builder.Services.AddScoped<IMarketPriceProvider, YahooMarketPriceProvider>();
+builder.Services.AddScoped<ImportHistoricPrices>();
+builder.Services.AddScoped<GetStockQuotes>();
+builder.Services.AddScoped<SaveStockQuotes>();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {

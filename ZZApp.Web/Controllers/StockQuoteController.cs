@@ -1,13 +1,10 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MyFinances.Logic.Interfaces;
-using MyFinances.Logic.Models;
+using ZZApp.Application.MarketPrices;
 
 namespace ZZApp.Web.Controllers;
 
-public class StockQuoteController(IStockQuoteService stockQuoteService) : Controller
+public class StockQuoteController(GetStockQuotes getStockQuotes, SaveStockQuotes saveStockQuotes) : Controller
 {
-    private readonly IStockQuoteService _stockQuoteService = stockQuoteService;
-
     [HttpGet]
     public IActionResult Index()
     {
@@ -30,7 +27,7 @@ public class StockQuoteController(IStockQuoteService stockQuoteService) : Contro
                 return Json(new { success = false, error = "El ticker es requerido" });
             }
 
-            var result = await _stockQuoteService.GetStockQuotesAsync(
+            var result = await getStockQuotes.ExecuteAsync(
                 request.Ticker, 
                 request.FechaDesde, 
                 request.FechaHasta);
@@ -53,7 +50,7 @@ public class StockQuoteController(IStockQuoteService stockQuoteService) : Contro
                 return Json(new { success = false, error = "Datos incompletos para guardar" });
             }
 
-            var success = await _stockQuoteService.SaveQuotesToDatabaseAsync(request.Ticker, request.Quotes);
+            var success = await saveStockQuotes.ExecuteAsync(request.Ticker, request.Quotes);
 
             if (success)
             {

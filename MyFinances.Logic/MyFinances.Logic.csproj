@@ -7,10 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="OoplesFinance.YahooFinanceAPI" Version="1.7.0" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\ZZApp.Domain\ZZApp.Domain.csproj" />
     <ProjectReference Include="..\ZZApp.Infrastructure\ZZApp.Infrastructure.csproj" />
     <ProjectReference Include="..\ZZApp.Application\ZZApp.Application.csproj" />

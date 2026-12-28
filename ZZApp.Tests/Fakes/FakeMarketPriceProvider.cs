@@ -1,0 +1,26 @@
+using ZZApp.Application.MarketPrices;
+
+namespace ZZApp.Tests.Fakes;
+
+/// <summary>Price provider that answers with whatever the test sets.</summary>
+public sealed class FakeMarketPriceProvider : IMarketPriceProvider
+{
+    public List<DailyPrice> Prices { get; } = [];
+
+    /// <summary>When set, the call throws it, to simulate a source failure.</summary>
+    public Exception? FailWith { get; set; }
+
+    public string? RequestedTicker { get; private set; }
+
+    public DateTime? RequestedFrom { get; private set; }
+
+    public Task<IReadOnlyList<DailyPrice>> GetDailyPricesAsync(string ticker, DateTime from, CancellationToken ct)
+    {
+        RequestedTicker = ticker;
+        RequestedFrom = from;
+        if (FailWith is not null)
+            throw FailWith;
+
+        return Task.FromResult<IReadOnlyList<DailyPrice>>(Prices.ToList());
+    }
+}
