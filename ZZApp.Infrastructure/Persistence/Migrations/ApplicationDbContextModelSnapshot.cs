@@ -503,7 +503,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                     b.HasIndex("AssetId", "Date")
                         .IsUnique();
 
-                    b.ToTable("stocks_data");
+                    b.ToTable("stocks_data", (string)null);
                 });
 
             modelBuilder.Entity("ZZApp.Domain.Movement", b =>

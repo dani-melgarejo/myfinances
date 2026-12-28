@@ -1,13 +1,16 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using MyFinances.Logic.Interfaces;
-using MyFinances.Logic.Models;
+using ZZApp.Application.MarketPrices;
 
 namespace ZZApp.Web.Controllers;
 
-public class MarketDataController(IMarketDataService marketDataService) : Controller
+public class MarketDataController(
+    GetMarketDataPage getMarketDataPage,
+    GetMarketDataByAsset getMarketDataByAsset,
+    GetMarketData getMarketData,
+    CreateMarketData createMarketData,
+    UpdateMarketData updateMarketData,
+    DeleteMarketData deleteMarketData) : Controller
 {
-    private readonly IMarketDataService _marketDataService = marketDataService;
-
     [HttpGet]
     public IActionResult Index()
     {
@@ -24,7 +27,7 @@ public class MarketDataController(IMarketDataService marketDataService) : Contro
     {
         try
         {
-            var result = await _marketDataService.GetMarketDataPagedAsync(filter);
+            var result = await getMarketDataPage.ExecuteAsync(filter);
             return Json(new { success = true, data = result });
         }
         catch (Exception ex)
@@ -38,7 +41,7 @@ public class MarketDataController(IMarketDataService marketDataService) : Contro
     {
         try
         {
-            var data = await _marketDataService.GetMarketDataByAssetAsync(assetId, fechaDesde, fechaHasta);
+            var data = await getMarketDataByAsset.ExecuteAsync(assetId, fechaDesde, fechaHasta);
             return Json(new { success = true, data });
         }
         catch (Exception ex)
@@ -53,7 +56,7 @@ public class MarketDataController(IMarketDataService marketDataService) : Contro
     {
         try
         {
-            var marketData = await _marketDataService.GetMarketDataByIdAsync(id);
+            var marketData = await getMarketData.ExecuteAsync(id);
 
             if (marketData == null)
             {
@@ -90,7 +93,7 @@ public class MarketDataController(IMarketDataService marketDataService) : Contro
 
         try
         {
-            var success = await _marketDataService.UpdateMarketDataAsync(model);
+            var success = await updateMarketData.ExecuteAsync(model);
 
             if (success)
             {
@@ -143,7 +146,7 @@ public class MarketDataController(IMarketDataService marketDataService) : Contro
 
         try
         {
-            var result = await _marketDataService.CreateMarketDataAsync(model);
+            var result = await createMarketData.ExecuteAsync(model);
 
             if (result != null)
             {
@@ -168,7 +171,7 @@ public class MarketDataController(IMarketDataService marketDataService) : Contro
     {
         try
         {
-            var success = await _marketDataService.DeleteMarketDataAsync(id);
+            var success = await deleteMarketData.ExecuteAsync(id);
 
             if (success)
             {
@@ -190,7 +193,7 @@ public class MarketDataController(IMarketDataService marketDataService) : Contro
     {
         try
         {
-            var marketData = await _marketDataService.GetMarketDataByIdAsync(id);
+            var marketData = await getMarketData.ExecuteAsync(id);
 
             if (marketData == null)
             {

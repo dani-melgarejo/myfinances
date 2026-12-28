@@ -9,6 +9,7 @@ using ZZApp.Application.Assets;
 using ZZApp.Application.Common;
 using ZZApp.Application.Currencies;
 using ZZApp.Application.ExchangeRates;
+using ZZApp.Application.MarketPrices;
 using ZZApp.Infrastructure.ExchangeRates;
 using ZZApp.Infrastructure.Persistence.Repositories;
 using ZZApp.Infrastructure.Time;
@@ -49,6 +50,14 @@ builder.Services.AddScoped<GetActiveCurrencies>();
 builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddScoped<IExchangeRateRepository, EfExchangeRateRepository>();
 builder.Services.AddScoped<UpdateExchangeRates>();
+
+builder.Services.AddScoped<IMarketDataRepository, EfMarketDataRepository>();
+builder.Services.AddScoped<GetMarketDataPage>();
+builder.Services.AddScoped<GetMarketDataByAsset>();
+builder.Services.AddScoped<GetMarketData>();
+builder.Services.AddScoped<CreateMarketData>();
+builder.Services.AddScoped<UpdateMarketData>();
+builder.Services.AddScoped<DeleteMarketData>();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {

@@ -64,12 +64,7 @@ public class HistoricService(
 
                 if (!existingData)
                 {
-                    var marketData = new MarketData
-                    {
-                        AssetId = assetId,
-                        Date = row.Date.Date,
-                        Close = Convert.ToDecimal(row.Close)
-                    };
+                    var marketData = MarketData.Create(assetId, row.Date, Convert.ToDecimal(row.Close));
 
                     marketDataList.Add(marketData);
                 }

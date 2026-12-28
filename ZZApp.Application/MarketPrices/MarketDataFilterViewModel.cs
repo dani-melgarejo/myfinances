@@ -1,9 +1,9 @@
-﻿namespace MyFinances.Logic.Models;
+namespace ZZApp.Application.MarketPrices;
 
 public class MarketDataFilterViewModel
 {
     public int? AssetId { get; set; }
-    public string Ticker { get; set; }
+    public string? Ticker { get; set; }
     public DateTime? FechaDesde { get; set; }
     public DateTime? FechaHasta { get; set; }
     public int Page { get; set; } = 1;

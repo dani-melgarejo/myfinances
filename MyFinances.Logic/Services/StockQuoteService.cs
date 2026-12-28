@@ -119,13 +119,7 @@ public class StockQuoteService(
 
                 if (!existingData)
                 {
-                    var marketData = new MarketData
-                    {
-                        AssetId = asset.Id,
-                        Date = quote.Date.Date,
-                        Close = quote.Close,
-                        CurrencyId = null // null = USD for backward compatibility
-                    };
+                    var marketData = MarketData.Create(asset.Id, quote.Date, quote.Close);
 
                     marketDataList.Add(marketData);
                 }

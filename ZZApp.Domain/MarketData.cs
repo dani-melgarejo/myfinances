@@ -1,49 +1,35 @@
 ﻿namespace ZZApp.Domain;
 
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
-
-[Table("stocks_data")]
 public class MarketData
 {
-    [Key]
-    [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-    public int Id { get; set; }
+    private MarketData()
+    {
+    }
 
-    [Column("asset_id")]
-    public int AssetId { get; set; }
+    public int Id { get; private set; }
 
-    [ForeignKey(nameof(AssetId))]
-    public Asset? Asset { get; set; }
+    public int AssetId { get; private set; }
 
-    [Required]
-    public DateTime Date { get; set; }
+    public Asset? Asset { get; private set; }
 
-    [Required]
-    [Column(TypeName = "decimal(10,2)")]
-    public decimal Close { get; set; }
+    public DateTime Date { get; private set; }
+
+    public decimal Close { get; private set; }
 
     // Currency relationship - nullable for backward compatibility (null = USD)
-    [Column("currency_id")]
-    public int? CurrencyId { get; set; }
+    public int? CurrencyId { get; private set; }
 
-    [ForeignKey(nameof(CurrencyId))]
-    public Currency? Currency { get; set; }
+    public Currency? Currency { get; private set; }
+
+    /// <summary>Creates the closing price of an asset for one day; the time of day is dropped.</summary>
+    public static MarketData Create(int assetId, DateTime date, decimal close, int? currencyId = null) =>
+        new() { AssetId = assetId, Date = date.Date, Close = close, CurrencyId = currencyId };
+
+    /// <summary>Replaces the closing price.</summary>
+    public void ChangeClose(decimal close) => Close = close;
 
     public override string ToString()
     {
         return $"MarketData(AssetId={AssetId}, Date={Date}, Close={Close}, CurrencyId={CurrencyId})";
-    }
-
-    public Dictionary<string, object?> ToDict()
-    {
-        return new Dictionary<string, object?>
-        {
-            { "id", Id },
-            { "asset_id", AssetId },
-            { "date", Date.ToString("yyyy-MM-dd") },
-            { "close", Close },
-            { "currency_id", CurrencyId },
-        };
     }
 }

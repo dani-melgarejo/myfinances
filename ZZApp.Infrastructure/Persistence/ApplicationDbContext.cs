@@ -18,22 +18,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
 
-        // MarketData configuration
-        modelBuilder.Entity<MarketData>()
-            .Property(m => m.Close)
-            .HasPrecision(10, 2);
-
-        modelBuilder.Entity<MarketData>()
-            .HasIndex(md => new { md.AssetId, md.Date })
-            .IsUnique();
-
-        // MarketData-Currency relationship (optional)
-        modelBuilder.Entity<MarketData>()
-            .HasOne(md => md.Currency)
-            .WithMany(c => c.MarketData)
-            .HasForeignKey(md => md.CurrencyId)
-            .OnDelete(DeleteBehavior.SetNull);
-
         // Movement-Currency relationship (optional)
         modelBuilder.Entity<Movement>()
             .HasOne(m => m.Currency)

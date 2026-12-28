@@ -1,6 +1,7 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 
-namespace MyFinances.Logic.Models;
+namespace ZZApp.Application.MarketPrices;
+
 public class MarketDataViewModel
 {
     public int Id { get; set; }
@@ -25,11 +26,11 @@ public class EditMarketDataViewModel
 
     [Range(0, double.MaxValue, ErrorMessage = "El precio de cierre debe ser mayor a 0")]
     public decimal Close { get; set; }
-
 }
+
 public class MarketDataPagedResult
 {
-    public IEnumerable<MarketDataViewModel> Data { get; set; }
+    public IEnumerable<MarketDataViewModel> Data { get; set; } = [];
     public int Total { get; set; }
     public int Page { get; set; }
     public int PageSize { get; set; }

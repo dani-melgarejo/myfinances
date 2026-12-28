@@ -25,7 +25,7 @@ public static class PortfolioSeed
         AddPrices(db, aaa.Id, (2, 10m), (3, 11m), (6, 12m), (7, 12m));
         AddPrices(db, bbb.Id, (2, 20m), (3, 21m));
         AddPrices(db, sp500.Id, (2, 5000m), (3, 5050m), (6, 5100m), (7, 5075m));
-        db.MarketData.Add(new MarketData { AssetId = sp500.Id, Date = new DateTime(2024, 12, 31), Close = 4900m });
+        db.MarketData.Add(MarketData.Create(sp500.Id, new DateTime(2024, 12, 31), 4900m));
 
         db.Movements.AddRange(
             NewMovement(aaa, 2, 0, 10m, 10m),
@@ -46,7 +46,7 @@ public static class PortfolioSeed
     {
         foreach (var (day, close) in prices)
         {
-            db.MarketData.Add(new MarketData { AssetId = assetId, Date = Day(day), Close = close });
+            db.MarketData.Add(MarketData.Create(assetId, Day(day), close));
         }
     }
 
