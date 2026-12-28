@@ -1,4 +1,4 @@
-using ZZApp.Domain;
+﻿using ZZApp.Domain;
 using ZZApp.Infrastructure.Persistence;
 using ZZApp.Infrastructure.Identity;
 
@@ -33,16 +33,7 @@ public static class PortfolioSeed
             NewMovement(aaa, 7, 1, 3m, 12m),
             NewMovement(bbb, 2, 0, 2m, 20m));
 
-        db.CurrencyExchangeRates.Add(new CurrencyExchangeRate
-        {
-            FromCurrencyId = 1,
-            ToCurrencyId = 2,
-            Rate = 0.5m,
-            Date = Day(2),
-            IsLatest = true,
-            Source = "Test",
-            CreatedAt = Day(2)
-        });
+        db.CurrencyExchangeRates.Add(CurrencyExchangeRate.CreateLatest(1, 2, 0.5m, "Test", Day(2)));
 
         await db.SaveChangesAsync();
         return new Ids(aaa.Id, bbb.Id, sp500.Id);

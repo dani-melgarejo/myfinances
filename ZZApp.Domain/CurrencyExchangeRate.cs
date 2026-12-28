@@ -2,28 +2,32 @@
 
 public class CurrencyExchangeRate
 {
-    public int Id { get; set; }
+    private CurrencyExchangeRate()
+    {
+    }
 
-    public int FromCurrencyId { get; set; }
+    public int Id { get; private set; }
 
-    public Currency FromCurrency { get; set; } = null!;
+    public int FromCurrencyId { get; private set; }
 
-    public int ToCurrencyId { get; set; }
+    public Currency FromCurrency { get; private set; } = null!;
 
-    public Currency ToCurrency { get; set; } = null!;
+    public int ToCurrencyId { get; private set; }
 
-    public decimal Rate { get; set; }
+    public Currency ToCurrency { get; private set; } = null!;
 
-    public DateTime Date { get; set; }
+    public decimal Rate { get; private set; }
 
-    public bool IsLatest { get; set; } = false;
+    public DateTime Date { get; private set; }
 
-    public DateTime CreatedAt { get; set; }
+    public bool IsLatest { get; private set; } = false;
 
-    public DateTime? UpdatedAt { get; set; }
+    public DateTime CreatedAt { get; private set; }
+
+    public DateTime? UpdatedAt { get; private set; }
 
     // Source of the exchange rate (Yahoo, API, Manual, etc.)
-    public string? Source { get; set; }
+    public string? Source { get; private set; }
 
     /// <summary>Creates the rate that becomes the latest one for its currency pair, dated on the UTC day of <paramref name="utcNow"/>.</summary>
     public static CurrencyExchangeRate CreateLatest(int fromCurrencyId, int toCurrencyId, decimal rate, string? source, DateTime utcNow) =>

@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using ZZApp.Application.ExchangeRates;
 using MyFinances.Logic.Interfaces;
 using MyFinances.Logic.Models;
 using Microsoft.AspNetCore.Identity;
@@ -13,7 +14,7 @@ public class HistoricController(
     IHistoricService historicService,
     IMarketDataService marketDataService,
     IPossessionService possessionService,
-    IExchangeRateApiService exchangeRateApiService,
+    UpdateExchangeRates updateExchangeRates,
     IMovementService movementService,
     UserManager<ApplicationUser> userManager,
     IOptions<AppConfig> appConfig) : Controller
@@ -22,7 +23,6 @@ public class HistoricController(
     private readonly IHistoricService _historicService = historicService;
     private readonly IMarketDataService _marketDataService = marketDataService;
     private readonly IPossessionService possessionService = possessionService;
-    private readonly IExchangeRateApiService _exchangeRateApiService = exchangeRateApiService;
     private readonly IMovementService _movementService = movementService;
     private readonly UserManager<ApplicationUser> _userManager = userManager;
     private readonly MarketHoursConfig _marketHours = appConfig.Value.MarketHours;
@@ -119,7 +119,7 @@ public class HistoricController(
                 OverwriteExisting = true
             };
 
-            var result = await _exchangeRateApiService.UpdateAllExchangeRatesAsync(request);
+            var result = await updateExchangeRates.ExecuteAsync(request);
 
             if (result.Success)
             {
@@ -182,7 +182,12 @@ public class HistoricController(
                 return BadRequest(new { error = "No se especificaron códigos de moneda" });
             }
 
-            var result = await _exchangeRateApiService.UpdateSpecificExchangeRatesAsync(currencyCodes, "ExchangeRate-API");
+            var result = await updateExchangeRates.ExecuteAsync(new ExchangeRateUpdateRequest
+            {
+                Source = "ExchangeRate-API",
+                OverwriteExisting = true,
+                SpecificCurrencies = currencyCodes
+            });
 
             if (result.Success)
             {

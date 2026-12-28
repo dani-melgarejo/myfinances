@@ -9,6 +9,7 @@ using ZZApp.Application.Assets;
 using ZZApp.Application.Common;
 using ZZApp.Application.Currencies;
 using ZZApp.Application.ExchangeRates;
+using ZZApp.Infrastructure.ExchangeRates;
 using ZZApp.Infrastructure.Persistence.Repositories;
 using ZZApp.Infrastructure.Time;
 
@@ -19,7 +20,7 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
 builder.Services.AddHttpClient<HistoricService>();
-builder.Services.AddHttpClient<ExchangeRateApiService>();
+builder.Services.AddHttpClient<IExchangeRateProvider, ExchangeRateApiProvider>();
 
 // Configurar opciones de configuración
 builder.Services.Configure<AppConfig>(builder.Configuration);
@@ -33,8 +34,6 @@ builder.Services.AddScoped<IPossessionService, PossessionService>();
 builder.Services.AddScoped<IPortfolioReportService, PortfolioReportService>();
 builder.Services.AddScoped<IStockQuoteService, StockQuoteService>();
 builder.Services.AddScoped<ICurrencyService, CurrencyService>();
-builder.Services.AddScoped<ICurrencyExchangeRateService, CurrencyExchangeRateService>();
-builder.Services.AddScoped<IExchangeRateApiService, ExchangeRateApiService>();
 
 builder.Services.AddScoped<IAssetRepository, EfAssetRepository>();
 builder.Services.AddScoped<AddAsset>();
@@ -49,6 +48,7 @@ builder.Services.AddScoped<GetActiveCurrencies>();
 
 builder.Services.AddSingleton<IClock, SystemClock>();
 builder.Services.AddScoped<IExchangeRateRepository, EfExchangeRateRepository>();
+builder.Services.AddScoped<UpdateExchangeRates>();
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
