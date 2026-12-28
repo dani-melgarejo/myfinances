@@ -1,7 +1,8 @@
 using Microsoft.Extensions.Logging.Abstractions;
 using ZZApp.Infrastructure.Persistence;
-using MyFinances.Logic.Interfaces;
-using MyFinances.Logic.Services;
+using ZZApp.Application.Reports;
+using ZZApp.Infrastructure.Persistence.Repositories;
+using ZZApp.Infrastructure.Reports;
 using ZZApp.Tests.Support;
 
 namespace ZZApp.Tests.Characterization;
@@ -20,7 +21,7 @@ public class PortfolioReportGoldenTests : IClassFixture<PortfolioReportGoldenTes
     public async Task Summary_report(int? targetCurrencyId, string label)
     {
         using var db = _database.Fixture.CreateContext();
-        var rows = await Reports(db).GetPortfolioReportAsync(From, To, PortfolioSeed.UserId, targetCurrencyId);
+        var rows = await Reports(db).GetPortfolioReportAsync(From, To, PortfolioSeed.UserId, targetCurrencyId, default);
         Approved.Verify($"GetPortfolioReport-{label}", rows);
     }
 
@@ -30,7 +31,7 @@ public class PortfolioReportGoldenTests : IClassFixture<PortfolioReportGoldenTes
     public async Task Monthly_report(int? targetCurrencyId, string label)
     {
         using var db = _database.Fixture.CreateContext();
-        var rows = await Reports(db).GetMonthlyPortfolioReportAsync(From, To, PortfolioSeed.UserId, targetCurrencyId);
+        var rows = await Reports(db).GetMonthlyPortfolioReportAsync(From, To, PortfolioSeed.UserId, targetCurrencyId, default);
         Approved.Verify($"GetMonthlyPortfolioReport-{label}", rows);
     }
 
@@ -40,7 +41,7 @@ public class PortfolioReportGoldenTests : IClassFixture<PortfolioReportGoldenTes
     public async Task Daily_report(int? targetCurrencyId, string label)
     {
         using var db = _database.Fixture.CreateContext();
-        var rows = await Reports(db).GetDailyPortfolioReportAsync(From, To, PortfolioSeed.UserId, targetCurrencyId);
+        var rows = await Reports(db).GetDailyPortfolioReportAsync(From, To, PortfolioSeed.UserId, targetCurrencyId, default);
         Approved.Verify($"GetDailyPortfolioReport-{label}", rows);
     }
 
@@ -50,15 +51,15 @@ public class PortfolioReportGoldenTests : IClassFixture<PortfolioReportGoldenTes
     public async Task Chart_comparison(int? targetCurrencyId, string label)
     {
         using var db = _database.Fixture.CreateContext();
-        var rows = await Reports(db).GetPortfolioChartComparisonAsync(From, To, PortfolioSeed.UserId, targetCurrencyId);
+        var rows = await Reports(db).GetPortfolioChartComparisonAsync(From, To, PortfolioSeed.UserId, targetCurrencyId, default);
         Approved.Verify($"GetPortfolioChartComparison-{label}", rows);
     }
 
-    private static IPortfolioReportService Reports(ApplicationDbContext db) =>
-        new PortfolioReportService(
+    private static IPortfolioReportQueries Reports(ApplicationDbContext db) =>
+        new SqlPortfolioReportQueries(
             db,
-            NullLogger<PortfolioReportService>.Instance,
-            new CurrencyService(db, NullLogger<CurrencyService>.Instance));
+            new EfCurrencyRepository(db),
+            NullLogger<SqlPortfolioReportQueries>.Instance);
 
     /// <summary>One seeded database, with possessions rebuilt, shared by every report test.</summary>
     public sealed class SeededDatabase : IDisposable

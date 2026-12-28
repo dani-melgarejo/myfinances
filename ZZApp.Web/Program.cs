@@ -4,8 +4,6 @@ using ZZApp.Infrastructure.Persistence;
 using ZZApp.Infrastructure.Identity;
 using ZZApp.Domain;
 using ZZApp.Web.Configuration;
-using MyFinances.Logic.Interfaces;
-using MyFinances.Logic.Services;
 using ZZApp.Application.Assets;
 using ZZApp.Application.Common;
 using ZZApp.Application.Currencies;
@@ -13,9 +11,11 @@ using ZZApp.Application.ExchangeRates;
 using ZZApp.Application.MarketPrices;
 using ZZApp.Application.Movements;
 using ZZApp.Application.Possessions;
+using ZZApp.Application.Reports;
 using ZZApp.Infrastructure.ExchangeRates;
 using ZZApp.Infrastructure.MarketPrices;
 using ZZApp.Infrastructure.Persistence.Repositories;
+using ZZApp.Infrastructure.Reports;
 using ZZApp.Infrastructure.Time;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -30,8 +30,6 @@ builder.Services.AddHttpClient<IExchangeRateProvider, ExchangeRateApiProvider>()
 builder.Services.Configure<AppConfig>(builder.Configuration);
 
 // Registrar tus servicios
-builder.Services.AddScoped<IPortfolioReportService, PortfolioReportService>();
-builder.Services.AddScoped<ICurrencyService, CurrencyService>();
 
 builder.Services.AddScoped<IAssetRepository, EfAssetRepository>();
 builder.Services.AddScoped<AddAsset>();
@@ -69,6 +67,9 @@ builder.Services.AddScoped<IPossessionRepository, EfPossessionRepository>();
 builder.Services.AddScoped<RebuildPossessionsForAsset>();
 builder.Services.AddScoped<SyncPossessionCurrencies>();
 builder.Services.AddScoped<RefreshUserPortfolio>();
+
+builder.Services.AddScoped<IPortfolioReportQueries, SqlPortfolioReportQueries>();
+builder.Services.AddScoped<GetPortfolioReports>();
 builder.Services.AddScoped<AddMovement>();
 builder.Services.AddScoped<UpdateMovement>();
 builder.Services.AddScoped<DeleteMovement>();

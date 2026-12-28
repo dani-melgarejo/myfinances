@@ -1,18 +1,16 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ZZApp.Application.Currencies;
-using MyFinances.Logic.Interfaces;
-using MyFinances.Logic.Models;
+using ZZApp.Application.Reports;
 using Microsoft.AspNetCore.Identity;
 using ZZApp.Infrastructure.Identity;
 
 namespace ZZApp.Web.Controllers;
 
 public class PortfolioController(
-    IPortfolioReportService portfolioReportService,
+    GetPortfolioReports getPortfolioReports,
     GetActiveCurrencies getActiveCurrencies,
     UserManager<ApplicationUser> userManager) : Controller
 {
-    private readonly IPortfolioReportService _portfolioReportService = portfolioReportService;
     private readonly UserManager<ApplicationUser> _userManager = userManager;
 
     [HttpGet]
@@ -59,7 +57,7 @@ public class PortfolioController(
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Unauthorized();
 
-            var data = await _portfolioReportService.GetPortfolioReportAsync(
+            var data = await getPortfolioReports.SummaryAsync(
                 request.FechaInicio, 
                 request.FechaFin,
                 user.Id,
@@ -99,7 +97,7 @@ public class PortfolioController(
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Unauthorized();
 
-            var data = await _portfolioReportService.GetMonthlyPortfolioReportAsync(
+            var data = await getPortfolioReports.MonthlyAsync(
                 request.FechaInicio, 
                 request.FechaFin,
                 user.Id,
@@ -128,7 +126,7 @@ public class PortfolioController(
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Unauthorized();
 
-            var data = await _portfolioReportService.GetDailyPortfolioReportAsync(
+            var data = await getPortfolioReports.DailyAsync(
                 request.FechaInicio, 
                 request.FechaFin,
                 user.Id,
@@ -157,7 +155,7 @@ public class PortfolioController(
             var user = await _userManager.GetUserAsync(User);
             if (user == null) return Unauthorized();
 
-            var data = await _portfolioReportService.GetPortfolioChartComparisonAsync(
+            var data = await getPortfolioReports.ChartComparisonAsync(
                 request.FechaInicio, 
                 request.FechaFin,
                 user.Id,

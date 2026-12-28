@@ -1,26 +1,25 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using ZZApp.Application.Currencies;
+using ZZApp.Application.Reports;
 using ZZApp.Infrastructure.Persistence;
-using MyFinances.Logic.Interfaces;
-using MyFinances.Logic.Models;
 
-namespace MyFinances.Logic.Services;
+namespace ZZApp.Infrastructure.Reports;
 
-public class PortfolioReportService(
-    ApplicationDbContext context, 
-    ILogger<PortfolioReportService> logger,
-    ICurrencyService currencyService) : IPortfolioReportService
+public sealed class SqlPortfolioReportQueries(
+    ApplicationDbContext context,
+    ICurrencyRepository currencies,
+    ILogger<SqlPortfolioReportQueries> logger) : IPortfolioReportQueries
 {
     private readonly ApplicationDbContext _context = context;
-    private readonly ILogger<PortfolioReportService> _logger = logger;
-    private readonly ICurrencyService _currencyService = currencyService;
+    private readonly ILogger<SqlPortfolioReportQueries> _logger = logger;
 
-    public async Task<IEnumerable<PortfolioReportViewModel>> GetPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, string userId, int? targetCurrencyId = null)
+    public async Task<IEnumerable<PortfolioReportViewModel>> GetPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, string userId, int? targetCurrencyId, CancellationToken ct)
     {
         try
         {
             // Get target currency info
-            var targetCurrency = await GetTargetCurrencyAsync(targetCurrencyId);
+            var targetCurrency = await GetTargetCurrencyAsync(targetCurrencyId, ct);
 
             var sql = @"
                 DECLARE @fecha_inicio DATE = {0};
@@ -225,7 +224,7 @@ public class PortfolioReportService(
 
             var results = await _context.Database
                 .SqlQueryRaw<PortfolioReportViewModel>(sql, fechaInicio.Date, fechaFin.Date, targetCurrency.Id, targetCurrency.Code, targetCurrency.Symbol, userId)
-                .ToListAsync();
+                .ToListAsync(ct);
 
             return results;
         }
@@ -236,11 +235,11 @@ public class PortfolioReportService(
         }
     }
 
-    public async Task<IEnumerable<MonthlyPortfolioReportViewModel>> GetMonthlyPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, string userId, int? targetCurrencyId = null)
+    public async Task<IEnumerable<MonthlyPortfolioReportViewModel>> GetMonthlyPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, string userId, int? targetCurrencyId, CancellationToken ct)
     {
         try
         {
-            var targetCurrency = await GetTargetCurrencyAsync(targetCurrencyId);
+            var targetCurrency = await GetTargetCurrencyAsync(targetCurrencyId, ct);
 
             var sql = @"
             DECLARE @fecha_inicio DATE = {0};
@@ -355,7 +354,7 @@ public class PortfolioReportService(
 
             var results = await _context.Database
                 .SqlQueryRaw<MonthlyPortfolioReportViewModel>(sql, fechaInicio.Date, fechaFin.Date, targetCurrency.Id, targetCurrency.Code, targetCurrency.Symbol, userId)
-                .ToListAsync();
+                .ToListAsync(ct);
 
             return results;
         }
@@ -366,11 +365,11 @@ public class PortfolioReportService(
         }
     }
 
-    public async Task<IEnumerable<DailyPortfolioReportViewModel>> GetDailyPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, string userId, int? targetCurrencyId = null)
+    public async Task<IEnumerable<DailyPortfolioReportViewModel>> GetDailyPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, string userId, int? targetCurrencyId, CancellationToken ct)
     {
         try
         {
-            var targetCurrency = await GetTargetCurrencyAsync(targetCurrencyId);
+            var targetCurrency = await GetTargetCurrencyAsync(targetCurrencyId, ct);
 
             var sql = @"
             DECLARE @fecha_inicio DATE = {0};
@@ -537,7 +536,7 @@ public class PortfolioReportService(
 
             var results = await _context.Database
                 .SqlQueryRaw<DailyPortfolioReportViewModel>(sql, fechaInicio.Date, fechaFin.Date, targetCurrency.Id, targetCurrency.Code, targetCurrency.Symbol, userId)
-                .ToListAsync();
+                .ToListAsync(ct);
 
             return results;
         }
@@ -548,11 +547,11 @@ public class PortfolioReportService(
         }
     }
 
-    private async Task<(int Id, string Code, string Symbol)> GetTargetCurrencyAsync(int? targetCurrencyId)
+    private async Task<(int Id, string Code, string Symbol)> GetTargetCurrencyAsync(int? targetCurrencyId, CancellationToken ct)
     {
         if (targetCurrencyId.HasValue)
         {
-            var currency = await _currencyService.GetCurrencyByIdAsync(targetCurrencyId.Value);
+            var currency = await currencies.GetByIdAsync(targetCurrencyId.Value, ct);
             if (currency != null)
             {
                 return (currency.Id, currency.Code, currency.Symbol);
@@ -560,15 +559,15 @@ public class PortfolioReportService(
         }
         
         // Default to USD
-        var usdCurrency = await _currencyService.GetDefaultCurrencyAsync();
+        var usdCurrency = await currencies.GetDefaultAsync(ct);
         return (usdCurrency?.Id ?? 1, usdCurrency?.Code ?? "USD", usdCurrency?.Symbol ?? "$");
     }
 
-    public async Task<IEnumerable<PortfolioChartComparisonViewModel>> GetPortfolioChartComparisonAsync(DateTime fechaInicio, DateTime fechaFin, string userId, int? targetCurrencyId = null)
+    public async Task<IEnumerable<PortfolioChartComparisonViewModel>> GetPortfolioChartComparisonAsync(DateTime fechaInicio, DateTime fechaFin, string userId, int? targetCurrencyId, CancellationToken ct)
     {
         try
         {
-            var targetCurrency = await GetTargetCurrencyAsync(targetCurrencyId);
+            var targetCurrency = await GetTargetCurrencyAsync(targetCurrencyId, ct);
 
             var sql = @"
             DECLARE @fecha_inicio DATE = {0};
@@ -692,7 +691,7 @@ public class PortfolioReportService(
 
             var results = await _context.Database
                 .SqlQueryRaw<PortfolioChartComparisonViewModel>(sql, fechaInicio.Date, fechaFin.Date, targetCurrency.Id, userId)
-                .ToListAsync();
+                .ToListAsync(ct);
 
             return results;
         }
