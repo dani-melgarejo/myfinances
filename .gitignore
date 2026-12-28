@@ -6,4 +6,4 @@ bin/
 obj/
 .vs/
 
-/MyFinancesApp/Properties/PublishProfiles
+/ZZApp.Web/Properties/PublishProfiles

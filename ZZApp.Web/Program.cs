@@ -1,22 +1,10 @@
 ﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
-using ZZApp.Infrastructure.Persistence;
-using ZZApp.Infrastructure.Identity;
+using ZZApp.Application;
 using ZZApp.Domain;
+using ZZApp.Infrastructure;
+using ZZApp.Infrastructure.Identity;
+using ZZApp.Infrastructure.Persistence;
 using ZZApp.Web.Configuration;
-using ZZApp.Application.Assets;
-using ZZApp.Application.Common;
-using ZZApp.Application.Currencies;
-using ZZApp.Application.ExchangeRates;
-using ZZApp.Application.MarketPrices;
-using ZZApp.Application.Movements;
-using ZZApp.Application.Possessions;
-using ZZApp.Application.Reports;
-using ZZApp.Infrastructure.ExchangeRates;
-using ZZApp.Infrastructure.MarketPrices;
-using ZZApp.Infrastructure.Persistence.Repositories;
-using ZZApp.Infrastructure.Reports;
-using ZZApp.Infrastructure.Time;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,57 +12,16 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
 
-builder.Services.AddHttpClient<IExchangeRateProvider, ExchangeRateApiProvider>();
-
 // Configurar opciones de configuración
 builder.Services.Configure<AppConfig>(builder.Configuration);
 
-// Registrar tus servicios
-
-builder.Services.AddScoped<IAssetRepository, EfAssetRepository>();
-builder.Services.AddScoped<AddAsset>();
-builder.Services.AddScoped<UpdateAsset>();
-builder.Services.AddScoped<DeleteAsset>();
-builder.Services.AddScoped<GetAsset>();
-builder.Services.AddScoped<GetAssetsPage>();
-builder.Services.AddScoped<SearchAssets>();
-
-builder.Services.AddScoped<ICurrencyRepository, EfCurrencyRepository>();
-builder.Services.AddScoped<GetActiveCurrencies>();
-
-builder.Services.AddSingleton<IClock, SystemClock>();
-builder.Services.AddScoped<IExchangeRateRepository, EfExchangeRateRepository>();
-builder.Services.AddScoped<UpdateExchangeRates>();
-
-builder.Services.AddScoped<IMarketDataRepository, EfMarketDataRepository>();
-builder.Services.AddScoped<GetMarketDataPage>();
-builder.Services.AddScoped<GetMarketDataByAsset>();
-builder.Services.AddScoped<GetMarketData>();
-builder.Services.AddScoped<CreateMarketData>();
-builder.Services.AddScoped<UpdateMarketData>();
-builder.Services.AddScoped<DeleteMarketData>();
 var marketHoursConfig = builder.Configuration.GetSection("MarketHours").Get<MarketHoursConfig>() ?? new MarketHoursConfig();
 builder.Services.AddSingleton(new MarketHours(
     TimeSpan.Parse(marketHoursConfig.OpenTimeUtc),
     TimeSpan.Parse(marketHoursConfig.CloseTimeUtc)));
-builder.Services.AddScoped<IMarketPriceProvider, YahooMarketPriceProvider>();
-builder.Services.AddScoped<ImportHistoricPrices>();
-builder.Services.AddScoped<GetStockQuotes>();
-builder.Services.AddScoped<SaveStockQuotes>();
 
-builder.Services.AddScoped<IMovementRepository, EfMovementRepository>();
-builder.Services.AddScoped<IPossessionRepository, EfPossessionRepository>();
-builder.Services.AddScoped<RebuildPossessionsForAsset>();
-builder.Services.AddScoped<SyncPossessionCurrencies>();
-builder.Services.AddScoped<RefreshUserPortfolio>();
-
-builder.Services.AddScoped<IPortfolioReportQueries, SqlPortfolioReportQueries>();
-builder.Services.AddScoped<GetPortfolioReports>();
-builder.Services.AddScoped<AddMovement>();
-builder.Services.AddScoped<UpdateMovement>();
-builder.Services.AddScoped<DeleteMovement>();
-builder.Services.AddScoped<GetMovement>();
-builder.Services.AddScoped<GetMovementsPage>();
+builder.Services.AddApplication();
+builder.Services.AddInfrastructure(builder.Configuration);
 
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
@@ -84,18 +31,8 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.Password.RequireUppercase = false;
     options.Password.RequireLowercase = false;
 })
-.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddInfrastructureStores()
 .AddDefaultTokenProviders();
-
-// Configurar Entity Framework
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(
-        builder.Configuration.GetConnectionString("DefaultConnection"),
-        sqlServerOptions => sqlServerOptions.EnableRetryOnFailure(
-            maxRetryCount: 3,
-            maxRetryDelay: TimeSpan.FromSeconds(30),
-            errorNumbersToAdd: null)
-    ));
 
 var app = builder.Build();
 // Add services to the container.
