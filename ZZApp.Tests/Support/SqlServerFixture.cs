@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using MyFinances.Domain.Model;
+using ZZApp.Infrastructure.Persistence;
 
 namespace ZZApp.Tests.Support;
 

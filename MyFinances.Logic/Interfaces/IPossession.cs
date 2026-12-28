@@ -1,4 +1,4 @@
-﻿using MyFinances.Domain;
+﻿using ZZApp.Domain;
 
 namespace MyFinances.Logic.Interfaces;
 

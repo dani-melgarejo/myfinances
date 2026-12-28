@@ -1,5 +1,6 @@
-using MyFinances.Domain;
-using MyFinances.Domain.Model;
+using ZZApp.Domain;
+using ZZApp.Infrastructure.Persistence;
+using ZZApp.Infrastructure.Identity;
 
 namespace ZZApp.Tests.Support;
 

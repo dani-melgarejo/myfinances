@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using MyFinances.Domain.Model;
+using ZZApp.Infrastructure.Persistence;
 using MyFinances.Logic.Interfaces;
 using MyFinances.Logic.Models;
 

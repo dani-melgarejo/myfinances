@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using MyFinances.Domain;
-using MyFinances.Domain.Model;
+using ZZApp.Domain;
+using ZZApp.Infrastructure.Persistence;
 using MyFinances.Logic.Interfaces;
 using MyFinances.Logic.Models;
 

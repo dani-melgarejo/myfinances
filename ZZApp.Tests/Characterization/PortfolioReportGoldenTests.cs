@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
-using MyFinances.Domain.Model;
+using ZZApp.Infrastructure.Persistence;
 using MyFinances.Logic.Interfaces;
 using MyFinances.Logic.Services;
 using ZZApp.Tests.Support;

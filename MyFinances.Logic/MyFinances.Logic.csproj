@@ -11,7 +11,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\MyFinances.Domain\MyFinances.Domain.csproj" />
+    <ProjectReference Include="..\ZZApp.Domain\ZZApp.Domain.csproj" />
+    <ProjectReference Include="..\ZZApp.Infrastructure\ZZApp.Infrastructure.csproj" />
+    <ProjectReference Include="..\ZZApp.Application\ZZApp.Application.csproj" />
   </ItemGroup>
 
 </Project>

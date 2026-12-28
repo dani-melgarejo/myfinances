@@ -1,8 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using MyFinances.Domain;
-using MyFinances.Domain.Model;
+using ZZApp.Domain;
+using ZZApp.Infrastructure.Persistence;
 using MyFinances.Logic.Configuration;
 using MyFinances.Logic.Interfaces;
 using OoplesFinance.YahooFinanceAPI;
