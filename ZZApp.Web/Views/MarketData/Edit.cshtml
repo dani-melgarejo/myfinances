@@ -14,6 +14,7 @@
                 </h5>
             </div>
             <div class="card-body">
+                <partial name="_Messages" />
                 <form asp-action="Edit" method="post">
                     <input asp-for="Id" type="hidden" />
                     <input asp-for="AssetId" type="hidden" />

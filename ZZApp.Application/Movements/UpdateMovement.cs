@@ -9,13 +9,13 @@ public sealed class UpdateMovement(
     RebuildPossessionsForAsset rebuildPossessions,
     ILogger<UpdateMovement> logger)
 {
-    /// <summary>Changes a movement and recalculates its owner's possessions for the asset. Returns false when the movement does not exist; throws <see cref="DomainException"/> when quantity or price break the movement rules.</summary>
-    public async Task<bool> ExecuteAsync(StockMovementViewModel model, CancellationToken ct = default)
+    /// <summary>Changes a movement and recalculates its owner's possessions for the asset. Returns false when the movement does not exist or belongs to someone else; throws <see cref="DomainException"/> when quantity or price break the movement rules.</summary>
+    public async Task<bool> ExecuteAsync(StockMovementViewModel model, string userId, CancellationToken ct = default)
     {
         try
         {
             var movement = await movements.GetByIdAsync(model.Id, ct);
-            if (movement == null)
+            if (movement == null || movement.UserId != userId)
                 return false;
 
             movement.Update(

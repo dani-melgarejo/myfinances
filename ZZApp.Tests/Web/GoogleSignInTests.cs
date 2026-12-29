@@ -97,12 +97,7 @@ public class GoogleSignInTests : IDisposable
         });
 
     private static HttpClient Client(WebApplicationFactory<Program> factory) =>
-        factory.CreateClient(new WebApplicationFactoryClientOptions
-        {
-            BaseAddress = new Uri("https://localhost"),
-            AllowAutoRedirect = false,
-            HandleCookies = true
-        });
+        TestClients.Create(factory);
 
     private static async Task<string> AntiforgeryTokenAsync(HttpClient client)
     {
@@ -256,6 +251,41 @@ public class GoogleSignInTests : IDisposable
     }
 
     [Fact]
+    public async Task Google_email_that_cannot_be_a_user_name_shows_the_reason_and_creates_nothing()
+    {
+        _google.Email = "ana maría@example.com";
+        var client = Client(_factory);
+
+        var callback = await SignInWithGoogleAsync(client);
+
+        Assert.Equal(HttpStatusCode.OK, callback.StatusCode);
+        Assert.Contains("is invalid", WebUtility.HtmlDecode(await callback.Content.ReadAsStringAsync()));
+        using var db = _fixture.CreateContext();
+        Assert.Equal(0, await db.Users.CountAsync());
+        Assert.Equal(HttpStatusCode.Redirect, (await client.GetAsync("/")).StatusCode);
+    }
+
+    [Fact]
+    public async Task A_locked_out_google_user_is_not_signed_in()
+    {
+        await SignInWithGoogleAsync(Client(_factory));
+        using (var db = _fixture.CreateContext())
+        {
+            await db.Users.ExecuteUpdateAsync(set => set
+                .SetProperty(u => u.LockoutEnabled, true)
+                .SetProperty(u => u.LockoutEnd, DateTimeOffset.UtcNow.AddDays(1)));
+        }
+
+        var client = Client(_factory);
+        var callback = await SignInWithGoogleAsync(client);
+
+        Assert.Equal(HttpStatusCode.OK, callback.StatusCode);
+        Assert.Equal(HttpStatusCode.Redirect, (await client.GetAsync("/")).StatusCode);
+        using var check = _fixture.CreateContext();
+        Assert.Equal(1, await check.UserLogins.CountAsync());
+    }
+
+    [Fact]
     public async Task Callback_without_a_google_sign_in_returns_to_login_with_a_message()
     {
         var callback = await Client(_factory).GetAsync("/Account/ExternalLoginCallback");
@@ -350,8 +380,26 @@ public class GoogleSignInTests : IDisposable
     {
         var form = new FormUrlEncodedContent(new Dictionary<string, string> { ["provider"] = "Google" });
 
-        var response = await Client(_factory).PostAsync("/Account/ExternalLogin", form);
+        var response = await Client(_factory).PostWithoutTokenAsync("/Account/ExternalLogin", form);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_return_from_google_that_cannot_be_trusted_goes_to_the_callback_as_a_failure()
+    {
+        using var app = App(withFakeGoogle: false, builder =>
+        {
+            builder.UseSetting("Authentication:Google:ClientId", "test-client-id");
+            builder.UseSetting("Authentication:Google:ClientSecret", "test-client-secret");
+        });
+        var client = Client(app);
+
+        var response = await client.GetAsync("/signin-google?code=abc&state=forged");
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/Account/ExternalLoginCallback?remoteError=failed", response.Headers.Location?.OriginalString);
+        var html = await client.GetStringAsync(response.Headers.Location);
+        Assert.Contains("Google sign-in was cancelled or failed.", html);
     }
 }

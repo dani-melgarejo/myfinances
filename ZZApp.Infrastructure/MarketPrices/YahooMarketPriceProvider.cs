@@ -1,9 +1,11 @@
+using System.Diagnostics.CodeAnalysis;
 using OoplesFinance.YahooFinanceAPI;
 using OoplesFinance.YahooFinanceAPI.Enums;
 using ZZApp.Application.MarketPrices;
 
 namespace ZZApp.Infrastructure.MarketPrices;
 
+[ExcludeFromCodeCoverage]
 public sealed class YahooMarketPriceProvider : IMarketPriceProvider
 {
     private const string NoDataMessage = "Requested Information Not Available On Yahoo Finance";

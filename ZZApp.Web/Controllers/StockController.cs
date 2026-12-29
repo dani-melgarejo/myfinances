@@ -18,6 +18,9 @@ public class StocksController(
 {
     private readonly UserManager<ApplicationUser> _userManager = userManager;
 
+    /// <summary>Id of the signed-in user; empty when there is none, which matches no movement.</summary>
+    private string CurrentUserId() => _userManager.GetUserId(User) ?? string.Empty;
+
     [HttpGet]
     public IActionResult Index()
     {
@@ -120,7 +123,7 @@ public class StocksController(
     {
         try
         {
-            var movement = await getMovement.ExecuteAsync(id);
+            var movement = await getMovement.ExecuteAsync(id, CurrentUserId());
 
             if (movement == null)
             {
@@ -143,12 +146,12 @@ public class StocksController(
     {
         if (!ModelState.IsValid)
         {
-            return View(model);
+            return View("CreateOrEdit", model);
         }
 
         try
         {
-            var success = await updateMovement.ExecuteAsync(model);
+            var success = await updateMovement.ExecuteAsync(model, CurrentUserId());
 
             if (success)
             {
@@ -158,7 +161,7 @@ public class StocksController(
             else
             {
                 TempData["Error"] = "No se pudo actualizar la operación.";
-                return View(model);
+                return View("CreateOrEdit", model);
             }
         }
         catch (DomainException ex)
@@ -169,7 +172,7 @@ public class StocksController(
         catch (Exception ex)
         {
             TempData["Error"] = $"Error al actualizar: {ex.Message}";
-            return View(model);
+            return View("CreateOrEdit", model);
         }
     }
 
@@ -178,7 +181,7 @@ public class StocksController(
     {
         try
         {
-            var success = await deleteMovement.ExecuteAsync(id);
+            var success = await deleteMovement.ExecuteAsync(id, CurrentUserId());
 
             if (success)
             {
@@ -200,7 +203,7 @@ public class StocksController(
     {
         try
         {
-            var movement = await getMovement.ExecuteAsync(id);
+            var movement = await getMovement.ExecuteAsync(id, CurrentUserId());
 
             if (movement == null)
             {

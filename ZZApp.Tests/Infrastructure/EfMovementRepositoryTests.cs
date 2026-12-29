@@ -158,4 +158,106 @@ public class EfMovementRepositoryTests : IDisposable
         using var check = _fixture.CreateContext();
         Assert.Null(await new EfMovementRepository(check).GetByIdAsync(id, default));
     }
+
+    [Fact]
+    public async Task GetPage_filters_by_part_of_the_ticker()
+    {
+        using var db = _fixture.CreateContext();
+
+        var page = await new EfMovementRepository(db).GetPageAsync(
+            new StockMovementFilterViewModel { UserId = "u1", Ticker = "BB" }, default);
+
+        Assert.Equal("BBB", Assert.Single(page.Data).Ticker);
+    }
+
+    [Fact]
+    public async Task GetPage_filters_by_type()
+    {
+        using var db = _fixture.CreateContext();
+        var repository = new EfMovementRepository(db);
+
+        var stocks = await repository.GetPageAsync(new StockMovementFilterViewModel { UserId = "u1", Type = 0 }, default);
+        var others = await repository.GetPageAsync(new StockMovementFilterViewModel { UserId = "u1", Type = 1 }, default);
+
+        Assert.Equal(4, stocks.Total);
+        Assert.Equal(0, others.Total);
+    }
+
+    [Fact]
+    public async Task GetPage_filters_by_date_range_including_both_ends()
+    {
+        using var db = _fixture.CreateContext();
+        var repository = new EfMovementRepository(db);
+
+        var fromTheSixth = await repository.GetPageAsync(
+            new StockMovementFilterViewModel { UserId = "u1", FechaDesde = PortfolioSeed.Day(6).AddHours(10) }, default);
+        var untilTheSixth = await repository.GetPageAsync(
+            new StockMovementFilterViewModel { UserId = "u1", FechaHasta = PortfolioSeed.Day(6).AddHours(10) }, default);
+        var onlyTheSixth = await repository.GetPageAsync(
+            new StockMovementFilterViewModel { UserId = "u1", FechaDesde = PortfolioSeed.Day(6), FechaHasta = PortfolioSeed.Day(6) }, default);
+
+        Assert.Equal([PortfolioSeed.Day(7), PortfolioSeed.Day(6)], fromTheSixth.Data.Select(m => m.Date));
+        Assert.Equal(3, untilTheSixth.Total);
+        Assert.Equal(5m, Assert.Single(onlyTheSixth.Data).Quantity);
+    }
+
+    [Theory]
+    [InlineData("ticker", "asc", "AAA", "BBB")]
+    [InlineData("ticker", "desc", "BBB", "AAA")]
+    public async Task GetPage_sorts_by_ticker(string sortBy, string direction, string first, string last)
+    {
+        using var db = _fixture.CreateContext();
+
+        var page = await new EfMovementRepository(db).GetPageAsync(
+            new StockMovementFilterViewModel { UserId = "u1", SortBy = sortBy, SortDirection = direction }, default);
+
+        Assert.Equal(first, page.Data.First().Ticker);
+        Assert.Equal(last, page.Data.Last().Ticker);
+    }
+
+    [Theory]
+    [InlineData("asc", 0, 1)]
+    [InlineData("desc", 1, 0)]
+    public async Task GetPage_sorts_by_operation(string direction, int first, int last)
+    {
+        using var db = _fixture.CreateContext();
+
+        var page = await new EfMovementRepository(db).GetPageAsync(
+            new StockMovementFilterViewModel { UserId = "u1", SortBy = "Operation", SortDirection = direction }, default);
+
+        Assert.Equal(first, page.Data.First().Operation);
+        Assert.Equal(last, page.Data.Last().Operation);
+    }
+
+    [Fact]
+    public async Task GetPage_sorts_by_price_quantity_and_date_in_both_directions()
+    {
+        using var db = _fixture.CreateContext();
+        var repository = new EfMovementRepository(db);
+
+        async Task<List<StockMovementViewModel>> SortedAsync(string sortBy, string direction) =>
+            (await repository.GetPageAsync(
+                new StockMovementFilterViewModel { UserId = "u1", SortBy = sortBy, SortDirection = direction }, default))
+            .Data.ToList();
+
+        Assert.Equal([10m, 11.5m, 12m, 20m], (await SortedAsync("price", "asc")).Select(m => m.Price));
+        Assert.Equal([20m, 12m, 11.5m, 10m], (await SortedAsync("price", "desc")).Select(m => m.Price));
+        Assert.Equal([10m, 5m, 3m, 2m], (await SortedAsync("quantity", "desc")).Select(m => m.Quantity));
+        Assert.Equal(PortfolioSeed.Day(2), (await SortedAsync("date", "asc"))[0].Date);
+        Assert.Equal(PortfolioSeed.Day(7), (await SortedAsync("date", "desc"))[0].Date);
+    }
+
+    [Theory]
+    [InlineData("asc")]
+    [InlineData("desc")]
+    public async Task GetPage_sorted_by_type_keeps_every_row(string direction)
+    {
+        using var db = _fixture.CreateContext();
+
+        var page = await new EfMovementRepository(db).GetPageAsync(
+            new StockMovementFilterViewModel { UserId = "u1", SortBy = "type", SortDirection = direction }, default);
+
+        Assert.Equal(4, page.Data.Count());
+        Assert.All(page.Data, m => Assert.Equal(0, m.Type));
+    }
 }

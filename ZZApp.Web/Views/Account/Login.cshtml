@@ -1,4 +1,5 @@
 @model ZZApp.Web.Models.LoginViewModel
+@inject ZZApp.Application.Common.IEmailSender EmailSender
 @{
     ViewData["Title"] = "Login";
     Layout = null;
@@ -256,9 +257,12 @@
 
             <partial name="_ExternalLogins" />
 
-            <div class="forgot-password">
-                <a href="#">Forgot your password?</a>
-            </div>
+            @if (EmailSender.IsConfigured)
+            {
+                <div class="forgot-password">
+                    <a href="/Account/ForgotPassword">Forgot your password?</a>
+                </div>
+            }
         </div>
 
         <div class="login-footer">
