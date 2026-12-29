@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Authorization;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using ZZApp.Infrastructure.Identity;
@@ -6,7 +8,6 @@ using ZZApp.Web.Models;
 
 namespace ZZApp.Web.Controllers;
 
-[AllowAnonymous]
 public class AccountController : Controller
 {
     private readonly SignInManager<ApplicationUser> _signInManager;
@@ -28,7 +29,10 @@ public class AccountController : Controller
     {
         if (ModelState.IsValid)
         {
-            var result = await _signInManager.PasswordSignInAsync(model.UserName, model.Password, model.RememberMe, lockoutOnFailure: false);
+            var user = await _userManager.FindByNameAsync(model.UserName) ?? await _userManager.FindByEmailAsync(model.UserName);
+            var result = user == null
+                ? Microsoft.AspNetCore.Identity.SignInResult.Failed
+                : await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: false);
             if (result.Succeeded)
             {
                 return RedirectToAction("Index", "Home");
@@ -50,9 +54,19 @@ public class AccountController : Controller
     [HttpPost]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
+        if (ModelState.IsValid && await IsTakenAsync(model.UserName))
+        {
+            ModelState.AddModelError(nameof(model.UserName), "This user name is already taken.");
+        }
+
+        if (ModelState.IsValid && await IsTakenAsync(model.Email))
+        {
+            ModelState.AddModelError(nameof(model.Email), "This email is already registered.");
+        }
+
         if (ModelState.IsValid)
         {
-            var user = new ApplicationUser { UserName = model.UserName, Name = model.Name };
+            var user = new ApplicationUser { UserName = model.UserName, Email = model.Email, Name = model.Name };
             var result = await _userManager.CreateAsync(user, model.Password);
             if (result.Succeeded)
             {
@@ -68,7 +82,98 @@ public class AccountController : Controller
         return View(model);
     }
 
+    /// <summary>Sends the browser to the external provider, or back to the login page when that provider is not available.</summary>
     [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ExternalLogin(string provider)
+    {
+        var schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
+        if (!schemes.Any(scheme => scheme.Name == provider))
+        {
+            return RedirectToAction("Login");
+        }
+
+        var redirectUrl = Url.Action("ExternalLoginCallback", "Account");
+        var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
+        return Challenge(properties, provider);
+    }
+
+    /// <summary>Signs in the user the external provider returned: the one already linked, else the account with that email, else a new one.</summary>
+    public async Task<IActionResult> ExternalLoginCallback(string? remoteError = null)
+    {
+        var info = remoteError == null ? await _signInManager.GetExternalLoginInfoAsync() : null;
+        if (info == null)
+        {
+            return await ExternalLoginFailedAsync("Google sign-in was cancelled or failed.");
+        }
+
+        var signIn = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
+        if (signIn.Succeeded)
+        {
+            return RedirectToAction("Index", "Home");
+        }
+
+        var email = info.Principal.FindFirstValue(ClaimTypes.Email);
+        if (string.IsNullOrWhiteSpace(email))
+        {
+            return await ExternalLoginFailedAsync("Google did not share an email address.");
+        }
+
+        if (string.Equals(info.Principal.FindFirstValue("email_verified"), "false", StringComparison.OrdinalIgnoreCase))
+        {
+            return await ExternalLoginFailedAsync("Your Google email address is not verified.");
+        }
+
+        var user = await _userManager.FindByEmailAsync(email) ?? await _userManager.FindByNameAsync(email);
+        if (user == null)
+        {
+            user = new ApplicationUser
+            {
+                UserName = email,
+                Email = email,
+                Name = info.Principal.FindFirstValue(ClaimTypes.Name) ?? email
+            };
+            var created = await _userManager.CreateAsync(user);
+            if (!created.Succeeded)
+            {
+                return await ExternalLoginFailedAsync(created.Errors.Select(error => error.Description).ToArray());
+            }
+        }
+
+        if (string.IsNullOrWhiteSpace(user.Email))
+        {
+            user.Email = email;
+        }
+
+        var linked = await _userManager.AddLoginAsync(user, info);
+        if (!linked.Succeeded)
+        {
+            return await ExternalLoginFailedAsync(linked.Errors.Select(error => error.Description).ToArray());
+        }
+
+        await _signInManager.SignInAsync(user, isPersistent: false, info.LoginProvider);
+        await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        return RedirectToAction("Index", "Home");
+    }
+
+    private async Task<IActionResult> ExternalLoginFailedAsync(params string[] messages)
+    {
+        await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
+        foreach (var message in messages)
+        {
+            ModelState.AddModelError(string.Empty, message);
+        }
+
+        return View("Login");
+    }
+
+    /// <summary>Tells whether another account already uses the value as its user name or as its email.</summary>
+    private async Task<bool> IsTakenAsync(string userNameOrEmail) =>
+        await _userManager.FindByNameAsync(userNameOrEmail) != null
+        || await _userManager.FindByEmailAsync(userNameOrEmail) != null;
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
     {
         await _signInManager.SignOutAsync();

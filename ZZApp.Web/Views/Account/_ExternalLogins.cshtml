@@ -1,0 +1,44 @@
+@using Microsoft.AspNetCore.Identity
+@using ZZApp.Infrastructure.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    var externalSchemes = (await SignInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+}
+@if (externalSchemes.Count > 0)
+{
+    <style>
+        .external-divider {
+            text-align: center;
+            color: #adb5bd;
+            font-size: 0.875rem;
+            margin: 1.25rem 0;
+        }
+
+        .btn-external {
+            width: 100%;
+            background: white;
+            color: #2c3e50;
+            border: 1px solid #e3e8ef;
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 0.938rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-external:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+    </style>
+    <div class="external-divider">or</div>
+    <form method="post" asp-controller="Account" asp-action="ExternalLogin">
+        @foreach (var scheme in externalSchemes)
+        {
+            <button type="submit" name="provider" value="@scheme.Name" class="btn-external">
+                <i class="fab fa-google"></i> Continue with @scheme.DisplayName
+            </button>
+        }
+    </form>
+}

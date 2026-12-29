@@ -209,9 +209,15 @@
                 </div>
 
                 <div class="form-group">
-                    <label asp-for="UserName" class="form-label">Email address</label>
-                    <input asp-for="UserName" class="form-control" placeholder="Enter your email" autocomplete="username" />
+                    <label asp-for="UserName" class="form-label">User name</label>
+                    <input asp-for="UserName" class="form-control" placeholder="Choose a user name" autocomplete="username" />
                     <span asp-validation-for="UserName" class="text-danger"></span>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Email" class="form-label">Email address</label>
+                    <input asp-for="Email" type="email" class="form-control" placeholder="Enter your email" autocomplete="email" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
                 </div>
 
                 <div class="form-group">
@@ -230,6 +236,8 @@
                     Create Account
                 </button>
             </form>
+
+            <partial name="_ExternalLogins" />
         </div>
 
         <div class="login-footer">

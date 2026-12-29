@@ -9,6 +9,9 @@ public sealed class SqlServerFixture : IDisposable
     private readonly string _connectionString =
         $"Server=(localdb)\\MSSQLLocalDB;Database=ZZApp_Tests_{Guid.NewGuid():N};Integrated Security=True;TrustServerCertificate=True";
 
+    /// <summary>Connection string of the fixture database.</summary>
+    public string ConnectionString => _connectionString;
+
     public SqlServerFixture()
     {
         using var db = CreateContext();

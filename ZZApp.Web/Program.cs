@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
 using ZZApp.Application;
 using ZZApp.Domain;
 using ZZApp.Infrastructure;
@@ -30,9 +31,29 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.Password.RequireNonAlphanumeric = false;
     options.Password.RequireUppercase = false;
     options.Password.RequireLowercase = false;
+    options.User.RequireUniqueEmail = true;
 })
 .AddInfrastructureStores()
 .AddDefaultTokenProviders();
+
+var googleClientId = builder.Configuration["Authentication:Google:ClientId"];
+var googleClientSecret = builder.Configuration["Authentication:Google:ClientSecret"];
+if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(googleClientSecret))
+{
+    builder.Services.AddAuthentication().AddGoogle(options =>
+    {
+        options.ClientId = googleClientId;
+        options.ClientSecret = googleClientSecret;
+        options.ClaimActions.MapJsonKey("email_verified", "email_verified");
+        options.AdditionalAuthorizationParameters.Add("prompt", "select_account");
+        options.Events.OnRemoteFailure = context =>
+        {
+            context.Response.Redirect("/Account/ExternalLoginCallback?remoteError=failed");
+            context.HandleResponse();
+            return Task.CompletedTask;
+        };
+    });
+}
 
 var app = builder.Build();
 // Add services to the container.
