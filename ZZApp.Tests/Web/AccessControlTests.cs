@@ -125,6 +125,8 @@ public class AccessControlTests : IDisposable
     [InlineData("/Account/Login")]
     [InlineData("/Account/Register")]
     [InlineData("/Account/ExternalLogin")]
+    [InlineData("/Account/ForgotPassword")]
+    [InlineData("/Account/ResetPassword")]
     public async Task The_public_forms_also_reject_a_post_without_the_antiforgery_token(string url)
     {
         var response = await TestClients.Create(_factory).PostWithoutTokenAsync(url, EmptyForm);

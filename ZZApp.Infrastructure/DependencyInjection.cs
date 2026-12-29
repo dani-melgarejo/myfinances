@@ -10,6 +10,7 @@ using ZZApp.Application.MarketPrices;
 using ZZApp.Application.Movements;
 using ZZApp.Application.Possessions;
 using ZZApp.Application.Reports;
+using ZZApp.Infrastructure.Email;
 using ZZApp.Infrastructure.ExchangeRates;
 using ZZApp.Infrastructure.MarketPrices;
 using ZZApp.Infrastructure.Persistence;
@@ -43,6 +44,12 @@ public static class DependencyInjection
         services.AddHttpClient<IExchangeRateProvider, ExchangeRateApiProvider>();
         services.AddScoped<IMarketPriceProvider, YahooMarketPriceProvider>();
         services.AddSingleton<IClock, SystemClock>();
+
+        services.AddSingleton(new BrevoOptions(
+            configuration["Brevo:ApiKey"],
+            configuration["Brevo:SenderEmail"],
+            configuration["Brevo:SenderName"]));
+        services.AddHttpClient<IEmailSender, BrevoEmailSender>();
 
         return services;
     }

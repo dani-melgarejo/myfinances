@@ -1,8 +1,12 @@
-﻿using System.Security.Claims;
+﻿using System.Net;
+using System.Security.Claims;
+using System.Text;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.WebUtilities;
+using ZZApp.Application.Common;
 using ZZApp.Infrastructure.Identity;
 using ZZApp.Web.Models;
 
@@ -11,12 +15,22 @@ namespace ZZApp.Web.Controllers;
 public class AccountController : Controller
 {
     private readonly SignInManager<ApplicationUser> _signInManager;
-    private readonly UserManager<ApplicationUser> _userManager;
+    private const string InvalidResetLink = "This reset link is invalid or has expired.";
 
-    public AccountController(SignInManager<ApplicationUser> signInManager, UserManager<ApplicationUser> userManager)
+    private readonly UserManager<ApplicationUser> _userManager;
+    private readonly IEmailSender _emailSender;
+    private readonly ILogger<AccountController> _logger;
+
+    public AccountController(
+        SignInManager<ApplicationUser> signInManager,
+        UserManager<ApplicationUser> userManager,
+        IEmailSender emailSender,
+        ILogger<AccountController> logger)
     {
         _signInManager = signInManager;
         _userManager = userManager;
+        _emailSender = emailSender;
+        _logger = logger;
     }
 
     [AllowAnonymous]
@@ -43,6 +57,84 @@ public class AccountController : Controller
             {
                 ModelState.AddModelError(string.Empty, "Invalid login attempt.");
             }
+        }
+
+        return View(model);
+    }
+
+    [AllowAnonymous]
+    public IActionResult ForgotPassword()
+    {
+        return _emailSender.IsConfigured ? View() : RedirectToAction("Login");
+    }
+
+    [AllowAnonymous]
+    [HttpPost]
+    public async Task<IActionResult> ForgotPassword(ForgotPasswordViewModel model, CancellationToken cancellationToken)
+    {
+        if (!_emailSender.IsConfigured)
+        {
+            return RedirectToAction("Login");
+        }
+
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var user = await _userManager.FindByEmailAsync(model.Email);
+        if (user?.Email != null)
+        {
+            try
+            {
+                await SendResetLinkAsync(user, user.Email, cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "The password reset email for user {UserId} could not be sent", user.Id);
+            }
+        }
+
+        return View("ForgotPasswordConfirmation");
+    }
+
+    [AllowAnonymous]
+    public IActionResult ResetPassword(string? email = null, string? code = null)
+    {
+        if (string.IsNullOrEmpty(email) || string.IsNullOrEmpty(code))
+        {
+            return RedirectToAction("Login");
+        }
+
+        return View(new ResetPasswordViewModel { Email = email, Code = code });
+    }
+
+    [AllowAnonymous]
+    [HttpPost]
+    public async Task<IActionResult> ResetPassword(ResetPasswordViewModel model)
+    {
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
+        var user = await _userManager.FindByEmailAsync(model.Email);
+        var token = DecodeResetCode(model.Code);
+        if (user == null || token == null)
+        {
+            ModelState.AddModelError(string.Empty, InvalidResetLink);
+            return View(model);
+        }
+
+        var result = await _userManager.ResetPasswordAsync(user, token, model.Password);
+        if (result.Succeeded)
+        {
+            return View("ResetPasswordConfirmation");
+        }
+
+        foreach (var error in result.Errors)
+        {
+            ModelState.AddModelError(string.Empty, error.Code == "InvalidToken" ? InvalidResetLink : error.Description);
         }
 
         return View(model);
@@ -171,6 +263,35 @@ public class AccountController : Controller
         }
 
         return View("Login");
+    }
+
+    /// <summary>Emails the user a link, valid once, to the page where they choose a new password.</summary>
+    private async Task SendResetLinkAsync(ApplicationUser user, string email, CancellationToken ct)
+    {
+        var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+        var code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(token));
+        var link = Url.Action("ResetPassword", "Account", new { email, code }, Request.Scheme);
+        var name = string.IsNullOrWhiteSpace(user.Name) ? email : user.Name;
+        var body =
+            $"<p>Hello {WebUtility.HtmlEncode(name)},</p>"
+            + "<p>We received a request to reset the password of your ZZ Portfolio Manager account.</p>"
+            + $"<p><a href=\"{WebUtility.HtmlEncode(link)}\">Choose a new password</a></p>"
+            + "<p>If you did not ask for this, you can ignore this email: your password stays the same.</p>";
+
+        await _emailSender.SendAsync(email, name, "Reset your ZZ Portfolio Manager password", body, ct);
+    }
+
+    /// <summary>Turns the code of a reset link back into the Identity token; null when it is not one of ours.</summary>
+    private static string? DecodeResetCode(string code)
+    {
+        try
+        {
+            return Encoding.UTF8.GetString(WebEncoders.Base64UrlDecode(code));
+        }
+        catch (FormatException)
+        {
+            return null;
+        }
     }
 
     /// <summary>Tells whether another account already uses the value as its user name or as its email.</summary>
