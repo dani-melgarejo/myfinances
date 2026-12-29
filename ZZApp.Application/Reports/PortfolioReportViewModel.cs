@@ -2,8 +2,8 @@
 
 public class PortfolioReportViewModel
 {
-    public string TipoReporte { get; set; }
-    public string Ticker { get; set; }
+    public required string TipoReporte { get; set; }
+    public required string Ticker { get; set; }
     public decimal TenenciaInicial { get; set; }
     public decimal TenenciaFinal { get; set; }
     public decimal TenenciaInicialMasInversionNeta { get; set; }
@@ -30,7 +30,7 @@ public class PortfolioReportRequestViewModel
 
 public class MonthlyPortfolioReportViewModel
 {
-    public string Mes { get; set; }
+    public required string Mes { get; set; }
     public decimal TenenciaInicial { get; set; }
     public decimal TenenciaFinal { get; set; }
     public decimal GananciaPerdidaUsd { get; set; }

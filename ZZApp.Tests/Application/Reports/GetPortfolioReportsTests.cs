@@ -53,7 +53,7 @@ public class GetPortfolioReportsTests
             DateTime fechaInicio, DateTime fechaFin, string userId, int? targetCurrencyId, CancellationToken ct)
         {
             Calls.Add(("summary", fechaInicio, fechaFin, userId, targetCurrencyId));
-            return Task.FromResult<IEnumerable<PortfolioReportViewModel>>([new PortfolioReportViewModel { Ticker = "AAA" }]);
+            return Task.FromResult<IEnumerable<PortfolioReportViewModel>>([new PortfolioReportViewModel { TipoReporte = "Total", Ticker = "AAA" }]);
         }
 
         public Task<IEnumerable<MonthlyPortfolioReportViewModel>> GetMonthlyPortfolioReportAsync(

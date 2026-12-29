@@ -23,7 +23,7 @@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
-    @if (User.Identity.IsAuthenticated)
+    @if (User != null && User.Identity?.IsAuthenticated == true)
     {
         <div class="app-container">
             <!-- Sidebar Menu -->
