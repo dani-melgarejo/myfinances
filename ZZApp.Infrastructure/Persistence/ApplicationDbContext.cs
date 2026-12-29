@@ -11,6 +11,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     public DbSet<Currency> Currencies { get; set; }
     public DbSet<CurrencyExchangeRate> CurrencyExchangeRates { get; set; }
     public DbSet<MarketData> MarketData { get; set; }
+    public DbSet<MarketSchedule> MarketSchedules { get; set; }
     public DbSet<Movement> Movements { get; set; }
     public DbSet<Possession> Possessions { get; set; }
 

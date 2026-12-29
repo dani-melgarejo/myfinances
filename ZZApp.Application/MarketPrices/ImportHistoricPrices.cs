@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Logging;
 using ZZApp.Application.Assets;
 using ZZApp.Application.Common;
+using ZZApp.Application.MarketSchedules;
 using ZZApp.Domain;
 
 namespace ZZApp.Application.MarketPrices;
@@ -9,7 +10,7 @@ public sealed class ImportHistoricPrices(
     IAssetRepository assets,
     IMarketDataRepository marketData,
     IMarketPriceProvider provider,
-    MarketHours marketHours,
+    IMarketScheduleRepository marketSchedules,
     IClock clock,
     ILogger<ImportHistoricPrices> logger)
 {
@@ -21,6 +22,7 @@ public sealed class ImportHistoricPrices(
             var asset = await assets.GetByIdAsync(assetId, ct)
                         ?? throw new Exception($"Asset con ID {assetId} no encontrado");
 
+            var marketHours = (await marketSchedules.GetAsync(ct)).Hours;
             var now = clock.UtcNow;
             var effectiveDateTo = dateTo ?? marketHours.EffectiveDataDateAt(now);
 

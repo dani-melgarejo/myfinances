@@ -136,6 +136,15 @@
                                     <span class="nav-text">Actualizar Posesiones</span>
                                 </a>
                             </li>
+                            @if (User.IsInRole(ZZApp.Infrastructure.Identity.Roles.Admin))
+                            {
+                                <li class="sidebar-nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "MarketSchedule" ? "active" : "")">
+                                    <a asp-controller="MarketSchedule" asp-action="Index" class="sidebar-nav-link">
+                                        <i class="fas fa-business-time"></i>
+                                        <span class="nav-text">Horario de Mercado</span>
+                                    </a>
+                                </li>
+                            }
                         </ul>
                     </div>
                 </div>

@@ -3,7 +3,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using ZZApp.Application;
-using ZZApp.Domain;
 using ZZApp.Infrastructure;
 using ZZApp.Infrastructure.Identity;
 using ZZApp.Infrastructure.Persistence;
@@ -19,11 +18,6 @@ builder.Services.AddRazorPages();
 
 // Configurar opciones de configuración
 builder.Services.Configure<AppConfig>(builder.Configuration);
-
-var marketHoursConfig = builder.Configuration.GetSection("MarketHours").Get<MarketHoursConfig>() ?? new MarketHoursConfig();
-builder.Services.AddSingleton(new MarketHours(
-    TimeSpan.Parse(marketHoursConfig.OpenTimeUtc),
-    TimeSpan.Parse(marketHoursConfig.CloseTimeUtc)));
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);

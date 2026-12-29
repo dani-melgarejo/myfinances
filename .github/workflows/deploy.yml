@@ -31,6 +31,19 @@ jobs:
       - name: Run tests
         run: dotnet test ZZApp.sln
 
+      - name: Apply database migrations
+        shell: pwsh
+        working-directory: ZZApp.Infrastructure
+        env:
+          DB_CONNECTION_STRING: ${{ secrets.DB_CONNECTION_STRING }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:DB_CONNECTION_STRING)) {
+            Write-Host "Falta el secret DB_CONNECTION_STRING: no se aplican las migraciones ni se publica"
+            exit 1
+          }
+          dotnet tool install --global dotnet-ef --version 10.0.16
+          dotnet ef database update --project . --startup-project . --connection "$env:DB_CONNECTION_STRING"
+
       - name: Publish
         run: dotnet publish ZZApp.Web/ZZApp.Web.csproj --configuration Release --output ./publish --runtime win-x86
 

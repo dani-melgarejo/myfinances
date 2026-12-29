@@ -1,12 +1,10 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Options;
 using ZZApp.Application.Common;
 using ZZApp.Application.ExchangeRates;
+using ZZApp.Application.MarketSchedules;
 using ZZApp.Application.Possessions;
-using ZZApp.Domain;
 using ZZApp.Infrastructure.Identity;
-using ZZApp.Web.Configuration;
 
 namespace ZZApp.Web.Controllers;
 
@@ -15,23 +13,22 @@ public class HistoricController(
     SyncPossessionCurrencies syncPossessionCurrencies,
     UpdateExchangeRates updateExchangeRates,
     UserManager<ApplicationUser> userManager,
-    MarketHours marketHours,
-    IClock clock,
-    IOptions<AppConfig> appConfig) : Controller
+    GetMarketStatus getMarketStatus) : Controller
 {
+    private const string TimeFormat = @"hh\:mm";
+
     private readonly UserManager<ApplicationUser> _userManager = userManager;
-    private readonly MarketHoursConfig _marketHoursConfig = appConfig.Value.MarketHours;
 
     [HttpGet]
-    public IActionResult Index()
+    public async Task<IActionResult> Index(CancellationToken cancellationToken)
     {
         // Pasar información del mercado a la vista
-        var now = clock.UtcNow;
-        ViewBag.IsMarketOpen = marketHours.IsOpenAt(now);
-        ViewBag.EffectiveDataDate = marketHours.EffectiveDataDateAt(now);
-        ViewBag.MarketOpenTimeUtc = _marketHoursConfig.OpenTimeUtc;
-        ViewBag.MarketCloseTimeUtc = _marketHoursConfig.CloseTimeUtc;
-        ViewBag.CurrentTimeUtc = now;
+        var status = await getMarketStatus.ExecuteAsync(cancellationToken);
+        ViewBag.IsMarketOpen = status.IsOpen;
+        ViewBag.EffectiveDataDate = status.EffectiveDataDate;
+        ViewBag.MarketOpenTimeUtc = status.OpenTimeUtc.ToString(TimeFormat);
+        ViewBag.MarketCloseTimeUtc = status.CloseTimeUtc.ToString(TimeFormat);
+        ViewBag.CurrentTimeUtc = status.CurrentTimeUtc;
         
         return View();
     }
@@ -48,6 +45,7 @@ public class HistoricController(
             }
 
             var result = await refreshUserPortfolio.ExecuteAsync(user.Id, cancellationToken);
+            var status = await getMarketStatus.ExecuteAsync(cancellationToken);
 
             var statusMessage = result.IsMarketOpen
                 ? $"Mercado ABIERTO - Trayendo datos hasta: {result.EffectiveDate:yyyy-MM-dd} (día hábil anterior)"
@@ -60,9 +58,9 @@ public class HistoricController(
                 {
                     isOpen = result.IsMarketOpen,
                     effectiveDate = result.EffectiveDate.ToString("yyyy-MM-dd"),
-                    currentTimeUtc = clock.UtcNow.ToString("yyyy-MM-dd HH:mm:ss"),
-                    openTimeUtc = _marketHoursConfig.OpenTimeUtc,
-                    closeTimeUtc = _marketHoursConfig.CloseTimeUtc
+                    currentTimeUtc = status.CurrentTimeUtc.ToString("yyyy-MM-dd HH:mm:ss"),
+                    openTimeUtc = status.OpenTimeUtc.ToString(TimeFormat),
+                    closeTimeUtc = status.CloseTimeUtc.ToString(TimeFormat)
                 }
             });
         }
