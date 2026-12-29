@@ -24,9 +24,9 @@ public class EfMovementRepositoryTests : IDisposable
     {
         using var db = _fixture.CreateContext();
         await db.Database.ExecuteSqlAsync(
-            $"INSERT INTO movements (asset_id, Operation, Date, Quantity, Price, Type, currency_id, UserId) VALUES ({_ids.Sp500Id}, 2, '2025-01-02', 0, -1, 0, NULL, 'u1')");
+            $"INSERT INTO movements (asset_id, Operation, Date, Quantity, Price, Type, currency_id, UserId) VALUES ({_ids.Sp500Id}, 2, '2025-01-02', 0, -1, 0, NULL, {PortfolioSeed.UserId})");
 
-        var rows = await new EfMovementRepository(db).GetForAssetAsync(_ids.Sp500Id, "u1", default);
+        var rows = await new EfMovementRepository(db).GetForAssetAsync(_ids.Sp500Id, PortfolioSeed.UserId, default);
 
         var row = Assert.Single(rows);
         Assert.Equal(0m, row.SignedQuantity);
@@ -39,11 +39,11 @@ public class EfMovementRepositoryTests : IDisposable
     {
         using var db = _fixture.CreateContext();
         await db.Database.ExecuteSqlAsync(
-            $"INSERT INTO movements (asset_id, Operation, Date, Quantity, Price, Type, currency_id, UserId) VALUES ({_ids.Sp500Id}, 2, '2025-01-02', 0, -1, 0, NULL, 'u1')");
+            $"INSERT INTO movements (asset_id, Operation, Date, Quantity, Price, Type, currency_id, UserId) VALUES ({_ids.Sp500Id}, 2, '2025-01-02', 0, -1, 0, NULL, {PortfolioSeed.UserId})");
         var repository = new EfMovementRepository(db);
 
         var page = await repository.GetPageAsync(
-            new StockMovementFilterViewModel { AssetId = _ids.Sp500Id, UserId = "u1" }, default);
+            new StockMovementFilterViewModel { AssetId = _ids.Sp500Id, UserId = PortfolioSeed.UserId }, default);
 
         var listed = Assert.Single(page.Data);
         Assert.Equal(2, listed.Operation);
@@ -56,10 +56,10 @@ public class EfMovementRepositoryTests : IDisposable
     {
         using var db = _fixture.CreateContext();
 
-        var rows = await new EfMovementRepository(db).GetForAssetAsync(_ids.AaaId, "u1", default);
+        var rows = await new EfMovementRepository(db).GetForAssetAsync(_ids.AaaId, PortfolioSeed.UserId, default);
 
         Assert.Equal([10m, 5m, -3m], rows.Select(m => m.SignedQuantity));
-        Assert.Empty(await new EfMovementRepository(db).GetForAssetAsync(_ids.AaaId, "other", default));
+        Assert.Empty(await new EfMovementRepository(db).GetForAssetAsync(_ids.AaaId, PortfolioSeed.OtherUserId, default));
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public class EfMovementRepositoryTests : IDisposable
         using var db = _fixture.CreateContext();
 
         var page = await new EfMovementRepository(db).GetPageAsync(
-            new StockMovementFilterViewModel { AssetId = _ids.AaaId, UserId = "u1" }, default);
+            new StockMovementFilterViewModel { AssetId = _ids.AaaId, UserId = PortfolioSeed.UserId }, default);
 
         Assert.Equal(157.5m, page.TotalInvested);
         Assert.Equal(36m, page.TotalSold);
@@ -84,8 +84,8 @@ public class EfMovementRepositoryTests : IDisposable
         using var db = _fixture.CreateContext();
         var repository = new EfMovementRepository(db);
 
-        var mine = await repository.GetPageAsync(new StockMovementFilterViewModel { UserId = "u1" }, default);
-        var theirs = await repository.GetPageAsync(new StockMovementFilterViewModel { UserId = "other" }, default);
+        var mine = await repository.GetPageAsync(new StockMovementFilterViewModel { UserId = PortfolioSeed.UserId }, default);
+        var theirs = await repository.GetPageAsync(new StockMovementFilterViewModel { UserId = PortfolioSeed.OtherUserId }, default);
 
         Assert.Equal(4, mine.Total);
         Assert.Equal(0, theirs.Total);
@@ -98,7 +98,7 @@ public class EfMovementRepositoryTests : IDisposable
         using var db = _fixture.CreateContext();
 
         var page = await new EfMovementRepository(db).GetPageAsync(
-            new StockMovementFilterViewModel { UserId = "u1", Operation = 0, SortBy = "Quantity", SortDirection = "asc" }, default);
+            new StockMovementFilterViewModel { UserId = PortfolioSeed.UserId, Operation = 0, SortBy = "Quantity", SortDirection = "asc" }, default);
 
         Assert.Equal([2m, 5m, 10m], page.Data.Select(m => m.Quantity));
     }
@@ -108,8 +108,8 @@ public class EfMovementRepositoryTests : IDisposable
     {
         using var db = _fixture.CreateContext();
         var repository = new EfMovementRepository(db);
-        var aaa = (await repository.GetForAssetAsync(_ids.AaaId, "u1", default))[0];
-        var bbb = (await repository.GetForAssetAsync(_ids.BbbId, "u1", default))[0];
+        var aaa = (await repository.GetForAssetAsync(_ids.AaaId, PortfolioSeed.UserId, default))[0];
+        var bbb = (await repository.GetForAssetAsync(_ids.BbbId, PortfolioSeed.UserId, default))[0];
 
         var aaaDetails = await repository.GetDetailsAsync(aaa.Id, default);
         var bbbDetails = await repository.GetDetailsAsync(bbb.Id, default);
@@ -126,7 +126,7 @@ public class EfMovementRepositoryTests : IDisposable
     {
         using var db = _fixture.CreateContext();
 
-        var ids = await new EfMovementRepository(db).GetAssetIdsForUserAsync("u1", default);
+        var ids = await new EfMovementRepository(db).GetAssetIdsForUserAsync(PortfolioSeed.UserId, default);
 
         Assert.Equal(new[] { _ids.AaaId, _ids.BbbId }.Order(), ids.Order());
     }
@@ -139,7 +139,7 @@ public class EfMovementRepositoryTests : IDisposable
         {
             var repository = new EfMovementRepository(db);
             var movement = Movement.Create(
-                _ids.BbbId, MovementOperation.Sell, PortfolioSeed.Day(3), 1m, 21m, MovementType.Stock, 2, "u1");
+                _ids.BbbId, MovementOperation.Sell, PortfolioSeed.Day(3), 1m, 21m, MovementType.Stock, 2, PortfolioSeed.UserId);
             await repository.AddAsync(movement, default);
             id = movement.Id;
             movement.Update(_ids.BbbId, MovementOperation.Sell, PortfolioSeed.Day(3), 1.5m, 21m, MovementType.Stock, 2);
@@ -165,7 +165,7 @@ public class EfMovementRepositoryTests : IDisposable
         using var db = _fixture.CreateContext();
 
         var page = await new EfMovementRepository(db).GetPageAsync(
-            new StockMovementFilterViewModel { UserId = "u1", Ticker = "BB" }, default);
+            new StockMovementFilterViewModel { UserId = PortfolioSeed.UserId, Ticker = "BB" }, default);
 
         Assert.Equal("BBB", Assert.Single(page.Data).Ticker);
     }
@@ -176,8 +176,8 @@ public class EfMovementRepositoryTests : IDisposable
         using var db = _fixture.CreateContext();
         var repository = new EfMovementRepository(db);
 
-        var stocks = await repository.GetPageAsync(new StockMovementFilterViewModel { UserId = "u1", Type = 0 }, default);
-        var others = await repository.GetPageAsync(new StockMovementFilterViewModel { UserId = "u1", Type = 1 }, default);
+        var stocks = await repository.GetPageAsync(new StockMovementFilterViewModel { UserId = PortfolioSeed.UserId, Type = 0 }, default);
+        var others = await repository.GetPageAsync(new StockMovementFilterViewModel { UserId = PortfolioSeed.UserId, Type = 1 }, default);
 
         Assert.Equal(4, stocks.Total);
         Assert.Equal(0, others.Total);
@@ -190,11 +190,11 @@ public class EfMovementRepositoryTests : IDisposable
         var repository = new EfMovementRepository(db);
 
         var fromTheSixth = await repository.GetPageAsync(
-            new StockMovementFilterViewModel { UserId = "u1", FechaDesde = PortfolioSeed.Day(6).AddHours(10) }, default);
+            new StockMovementFilterViewModel { UserId = PortfolioSeed.UserId, FechaDesde = PortfolioSeed.Day(6).AddHours(10) }, default);
         var untilTheSixth = await repository.GetPageAsync(
-            new StockMovementFilterViewModel { UserId = "u1", FechaHasta = PortfolioSeed.Day(6).AddHours(10) }, default);
+            new StockMovementFilterViewModel { UserId = PortfolioSeed.UserId, FechaHasta = PortfolioSeed.Day(6).AddHours(10) }, default);
         var onlyTheSixth = await repository.GetPageAsync(
-            new StockMovementFilterViewModel { UserId = "u1", FechaDesde = PortfolioSeed.Day(6), FechaHasta = PortfolioSeed.Day(6) }, default);
+            new StockMovementFilterViewModel { UserId = PortfolioSeed.UserId, FechaDesde = PortfolioSeed.Day(6), FechaHasta = PortfolioSeed.Day(6) }, default);
 
         Assert.Equal([PortfolioSeed.Day(7), PortfolioSeed.Day(6)], fromTheSixth.Data.Select(m => m.Date));
         Assert.Equal(3, untilTheSixth.Total);
@@ -209,7 +209,7 @@ public class EfMovementRepositoryTests : IDisposable
         using var db = _fixture.CreateContext();
 
         var page = await new EfMovementRepository(db).GetPageAsync(
-            new StockMovementFilterViewModel { UserId = "u1", SortBy = sortBy, SortDirection = direction }, default);
+            new StockMovementFilterViewModel { UserId = PortfolioSeed.UserId, SortBy = sortBy, SortDirection = direction }, default);
 
         Assert.Equal(first, page.Data.First().Ticker);
         Assert.Equal(last, page.Data.Last().Ticker);
@@ -223,7 +223,7 @@ public class EfMovementRepositoryTests : IDisposable
         using var db = _fixture.CreateContext();
 
         var page = await new EfMovementRepository(db).GetPageAsync(
-            new StockMovementFilterViewModel { UserId = "u1", SortBy = "Operation", SortDirection = direction }, default);
+            new StockMovementFilterViewModel { UserId = PortfolioSeed.UserId, SortBy = "Operation", SortDirection = direction }, default);
 
         Assert.Equal(first, page.Data.First().Operation);
         Assert.Equal(last, page.Data.Last().Operation);
@@ -237,7 +237,7 @@ public class EfMovementRepositoryTests : IDisposable
 
         async Task<List<StockMovementViewModel>> SortedAsync(string sortBy, string direction) =>
             (await repository.GetPageAsync(
-                new StockMovementFilterViewModel { UserId = "u1", SortBy = sortBy, SortDirection = direction }, default))
+                new StockMovementFilterViewModel { UserId = PortfolioSeed.UserId, SortBy = sortBy, SortDirection = direction }, default))
             .Data.ToList();
 
         Assert.Equal([10m, 11.5m, 12m, 20m], (await SortedAsync("price", "asc")).Select(m => m.Price));
@@ -255,7 +255,7 @@ public class EfMovementRepositoryTests : IDisposable
         using var db = _fixture.CreateContext();
 
         var page = await new EfMovementRepository(db).GetPageAsync(
-            new StockMovementFilterViewModel { UserId = "u1", SortBy = "type", SortDirection = direction }, default);
+            new StockMovementFilterViewModel { UserId = PortfolioSeed.UserId, SortBy = "type", SortDirection = direction }, default);
 
         Assert.Equal(4, page.Data.Count());
         Assert.All(page.Data, m => Assert.Equal(0, m.Type));

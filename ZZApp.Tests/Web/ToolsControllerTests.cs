@@ -25,7 +25,7 @@ public class ToolsControllerTests : IDisposable
     private readonly FakeExchangeRateProvider _rates = new();
     private readonly FakeMarketPriceProvider _prices = new();
     private readonly HttpClient _client;
-    private readonly string _userId;
+    private readonly Guid _userId;
 
     public ToolsControllerTests()
     {

@@ -25,11 +25,11 @@ public class Possession
 
     public Currency? Currency { get; private set; }
 
-    public string? UserId { get; private set; }
+    public Guid? UserId { get; private set; }
 
     /// <summary>Creates what a user holds of an asset on one day.</summary>
     public static Possession Create(
-        DateTime date, int assetId, decimal quantity, decimal totalPrice, decimal worth, int? currencyId, string userId) =>
+        DateTime date, int assetId, decimal quantity, decimal totalPrice, decimal worth, int? currencyId, Guid userId) =>
         new()
         {
             Date = date,

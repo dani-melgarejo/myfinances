@@ -14,7 +14,7 @@ public sealed class RebuildPossessionsForAsset(
     ILogger<RebuildPossessionsForAsset> logger)
 {
     /// <summary>Recalculates every possession of one user for one asset from its prices and movements. An unknown asset is ignored; an asset without prices ends with no possessions.</summary>
-    public async Task ExecuteAsync(int assetId, string userId, CancellationToken ct = default)
+    public async Task ExecuteAsync(int assetId, Guid userId, CancellationToken ct = default)
     {
         try
         {

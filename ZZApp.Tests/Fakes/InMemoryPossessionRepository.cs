@@ -8,13 +8,13 @@ public sealed class InMemoryPossessionRepository : IPossessionRepository
 {
     public List<Possession> Items { get; } = [];
 
-    public List<(int AssetId, string UserId)> Replacements { get; } = [];
+    public List<(int AssetId, Guid UserId)> Replacements { get; } = [];
 
     public int SyncCalls { get; private set; }
 
     public int RowsChangedBySync { get; set; }
 
-    public Task ReplaceForAssetAsync(int assetId, string userId, IReadOnlyCollection<Possession> possessions, CancellationToken ct)
+    public Task ReplaceForAssetAsync(int assetId, Guid userId, IReadOnlyCollection<Possession> possessions, CancellationToken ct)
     {
         Replacements.Add((assetId, userId));
         Items.RemoveAll(p => p.AssetId == assetId && p.UserId == userId);

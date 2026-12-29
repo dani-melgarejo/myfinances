@@ -39,7 +39,7 @@ public class StocksControllerTests : IDisposable
     private HttpClient AnonymousClient() => TestClients.Create(_factory);
 
     /// <summary>Registers a user, signs in as them and makes them the owner of the seeded AAA movements; BBB's stays with the seed user.</summary>
-    private async Task<(HttpClient Client, string UserId)> SignedInOwnerOfAaaAsync()
+    private async Task<(HttpClient Client, Guid UserId)> SignedInOwnerOfAaaAsync()
     {
         var client = AnonymousClient();
         await client.PostAsync("/Account/Register", Form(

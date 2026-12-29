@@ -7,7 +7,9 @@ namespace ZZApp.Tests.Support;
 /// <summary>Fixed data set used by the characterization and repository tests.</summary>
 public static class PortfolioSeed
 {
-    public const string UserId = "u1";
+    public static readonly Guid UserId = new("11111111-1111-1111-1111-111111111111");
+
+    public static readonly Guid OtherUserId = new("22222222-2222-2222-2222-222222222222");
 
     public sealed record Ids(int AaaId, int BbbId, int Sp500Id);
 

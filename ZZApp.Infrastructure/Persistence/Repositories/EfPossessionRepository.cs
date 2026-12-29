@@ -7,7 +7,7 @@ namespace ZZApp.Infrastructure.Persistence.Repositories;
 public sealed class EfPossessionRepository(ApplicationDbContext context) : IPossessionRepository
 {
     public async Task ReplaceForAssetAsync(
-        int assetId, string userId, IReadOnlyCollection<Possession> possessions, CancellationToken ct)
+        int assetId, Guid userId, IReadOnlyCollection<Possession> possessions, CancellationToken ct)
     {
         var existing = await context.Possessions
             .Where(p => p.AssetId == assetId && p.UserId == userId)

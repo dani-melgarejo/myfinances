@@ -5,7 +5,7 @@ namespace ZZApp.Application.Movements;
 public sealed class DeleteMovement(IMovementRepository movements, ILogger<DeleteMovement> logger)
 {
     /// <summary>Deletes the user's movement. Returns false when it does not exist or belongs to someone else.</summary>
-    public async Task<bool> ExecuteAsync(int id, string userId, CancellationToken ct = default)
+    public async Task<bool> ExecuteAsync(int id, Guid userId, CancellationToken ct = default)
     {
         try
         {

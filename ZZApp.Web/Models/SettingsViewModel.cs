@@ -4,7 +4,7 @@ namespace ZZApp.Web.Models;
 
 public class SettingsViewModel
 {
-    public string Id { get; set; } = string.Empty;
+    public Guid Id { get; set; }
 
     [Required]
     [Display(Name = "Name")]

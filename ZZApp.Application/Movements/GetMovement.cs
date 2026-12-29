@@ -5,7 +5,7 @@ namespace ZZApp.Application.Movements;
 public sealed class GetMovement(IMovementRepository movements, ILogger<GetMovement> logger)
 {
     /// <summary>Returns the user's movement with ticker and currency for display, or null when it does not exist or belongs to someone else.</summary>
-    public async Task<StockMovementViewModel?> ExecuteAsync(int id, string userId, CancellationToken ct = default)
+    public async Task<StockMovementViewModel?> ExecuteAsync(int id, Guid userId, CancellationToken ct = default)
     {
         try
         {

@@ -19,7 +19,7 @@ public class StocksController(
     private readonly UserManager<ApplicationUser> _userManager = userManager;
 
     /// <summary>Id of the signed-in user; empty when there is none, which matches no movement.</summary>
-    private string CurrentUserId() => _userManager.GetUserId(User) ?? string.Empty;
+    private Guid CurrentUserId() => Guid.TryParse(_userManager.GetUserId(User), out var id) ? id : Guid.Empty;
 
     [HttpGet]
     public IActionResult Index()

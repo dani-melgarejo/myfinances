@@ -1,4 +1,5 @@
 using ZZApp.Domain;
+using ZZApp.Tests.Support;
 
 namespace ZZApp.Tests.Domain;
 
@@ -7,7 +8,7 @@ public class MovementTests
     private static readonly DateTime Afternoon = new(2025, 1, 3, 15, 30, 0);
 
     private static Movement Create(decimal quantity = 4m, decimal price = 10m, MovementOperation operation = MovementOperation.Buy) =>
-        Movement.Create(1, operation, Afternoon, quantity, price, MovementType.Stock, 2, "u1");
+        Movement.Create(1, operation, Afternoon, quantity, price, MovementType.Stock, 2, PortfolioSeed.UserId);
 
     [Fact]
     public void Create_sets_every_field()
@@ -20,7 +21,7 @@ public class MovementTests
         Assert.Equal(10m, movement.Price);
         Assert.Equal(MovementType.Stock, movement.Type);
         Assert.Equal(2, movement.CurrencyId);
-        Assert.Equal("u1", movement.UserId);
+        Assert.Equal(PortfolioSeed.UserId, movement.UserId);
     }
 
     [Fact]
@@ -82,7 +83,7 @@ public class MovementTests
         Assert.Equal(2m, movement.Quantity);
         Assert.Equal(12m, movement.Price);
         Assert.Null(movement.CurrencyId);
-        Assert.Equal("u1", movement.UserId);
+        Assert.Equal(PortfolioSeed.UserId, movement.UserId);
     }
 
     [Fact]

@@ -10,7 +10,7 @@ public sealed class UpdateMovement(
     ILogger<UpdateMovement> logger)
 {
     /// <summary>Changes a movement and recalculates its owner's possessions for the asset. Returns false when the movement does not exist or belongs to someone else; throws <see cref="DomainException"/> when quantity or price break the movement rules.</summary>
-    public async Task<bool> ExecuteAsync(StockMovementViewModel model, string userId, CancellationToken ct = default)
+    public async Task<bool> ExecuteAsync(StockMovementViewModel model, Guid userId, CancellationToken ct = default)
     {
         try
         {
@@ -28,7 +28,7 @@ public sealed class UpdateMovement(
                 model.CurrencyId);
 
             await movements.UpdateAsync(movement, ct);
-            await rebuildPossessions.ExecuteAsync(movement.AssetId, movement.UserId!, ct);
+            await rebuildPossessions.ExecuteAsync(movement.AssetId, movement.UserId!.Value, ct);
 
             logger.LogInformation("Movimiento actualizado: ID {Id}, Asset {Ticker}", model.Id, model.Ticker);
             return true;

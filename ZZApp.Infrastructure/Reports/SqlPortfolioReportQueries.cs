@@ -14,7 +14,7 @@ public sealed class SqlPortfolioReportQueries(
     private readonly ApplicationDbContext _context = context;
     private readonly ILogger<SqlPortfolioReportQueries> _logger = logger;
 
-    public async Task<IEnumerable<PortfolioReportViewModel>> GetPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, string userId, int? targetCurrencyId, CancellationToken ct)
+    public async Task<IEnumerable<PortfolioReportViewModel>> GetPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, Guid userId, int? targetCurrencyId, CancellationToken ct)
     {
         try
         {
@@ -27,7 +27,7 @@ public sealed class SqlPortfolioReportQueries(
                 DECLARE @target_currency_id INT = {2};
                 DECLARE @currency_code NVARCHAR(10) = {3};
                 DECLARE @currency_symbol NVARCHAR(10) = {4};
-                DECLARE @user_id NVARCHAR(450) = {5};
+                DECLARE @user_id UNIQUEIDENTIFIER = {5};
  
             WITH SP500Data AS (
                 SELECT 
@@ -235,7 +235,7 @@ public sealed class SqlPortfolioReportQueries(
         }
     }
 
-    public async Task<IEnumerable<MonthlyPortfolioReportViewModel>> GetMonthlyPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, string userId, int? targetCurrencyId, CancellationToken ct)
+    public async Task<IEnumerable<MonthlyPortfolioReportViewModel>> GetMonthlyPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, Guid userId, int? targetCurrencyId, CancellationToken ct)
     {
         try
         {
@@ -247,7 +247,7 @@ public sealed class SqlPortfolioReportQueries(
             DECLARE @target_currency_id INT = {2};
             DECLARE @currency_code NVARCHAR(10) = {3};
             DECLARE @currency_symbol NVARCHAR(10) = {4};
-            DECLARE @user_id NVARCHAR(450) = {5};
+            DECLARE @user_id UNIQUEIDENTIFIER = {5};
  
             WITH ExchangeRates AS (
                 SELECT 
@@ -365,7 +365,7 @@ public sealed class SqlPortfolioReportQueries(
         }
     }
 
-    public async Task<IEnumerable<DailyPortfolioReportViewModel>> GetDailyPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, string userId, int? targetCurrencyId, CancellationToken ct)
+    public async Task<IEnumerable<DailyPortfolioReportViewModel>> GetDailyPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, Guid userId, int? targetCurrencyId, CancellationToken ct)
     {
         try
         {
@@ -377,7 +377,7 @@ public sealed class SqlPortfolioReportQueries(
             DECLARE @target_currency_id INT = {2};
             DECLARE @currency_code NVARCHAR(10) = {3};
             DECLARE @currency_symbol NVARCHAR(10) = {4};
-            DECLARE @user_id NVARCHAR(450) = {5};
+            DECLARE @user_id UNIQUEIDENTIFIER = {5};
  
             -- CTE para obtener las tasas de cambio más recientes
             WITH ExchangeRates AS (
@@ -563,7 +563,7 @@ public sealed class SqlPortfolioReportQueries(
         return (usdCurrency?.Id ?? 1, usdCurrency?.Code ?? "USD", usdCurrency?.Symbol ?? "$");
     }
 
-    public async Task<IEnumerable<PortfolioChartComparisonViewModel>> GetPortfolioChartComparisonAsync(DateTime fechaInicio, DateTime fechaFin, string userId, int? targetCurrencyId, CancellationToken ct)
+    public async Task<IEnumerable<PortfolioChartComparisonViewModel>> GetPortfolioChartComparisonAsync(DateTime fechaInicio, DateTime fechaFin, Guid userId, int? targetCurrencyId, CancellationToken ct)
     {
         try
         {
@@ -573,7 +573,7 @@ public sealed class SqlPortfolioReportQueries(
             DECLARE @fecha_inicio DATE = {0};
             DECLARE @fecha_fin DATE = {1};
             DECLARE @target_currency_id INT = {2};
-            DECLARE @user_id NVARCHAR(450) = {3};
+            DECLARE @user_id UNIQUEIDENTIFIER = {3};
  
             -- CTE para obtener las tasas de cambio más recientes
             WITH ExchangeRates AS (

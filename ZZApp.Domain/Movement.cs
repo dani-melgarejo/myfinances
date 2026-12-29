@@ -27,7 +27,7 @@ public class Movement
 
     public Currency? Currency { get; private set; }
 
-    public string? UserId { get; private set; }
+    public Guid? UserId { get; private set; }
 
     /// <summary>Quantity as it affects the holding: positive for a buy, negative for anything else.</summary>
     public decimal SignedQuantity => Operation == MovementOperation.Buy ? Quantity : -Quantity;
@@ -41,7 +41,7 @@ public class Movement
         decimal price,
         MovementType type,
         int? currencyId,
-        string? userId)
+        Guid? userId)
     {
         EnsureValid(quantity, price);
 

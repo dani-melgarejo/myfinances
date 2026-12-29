@@ -24,7 +24,7 @@ public sealed class RefreshUserPortfolio(
     private static readonly DateTime FirstImportDate = new(2020, 1, 1);
 
     /// <summary>Brings the prices of the user's assets and of the S&amp;P 500 benchmark up to the last day with a final closing price, then recalculates the user's possessions. Returns the market state the refresh was based on.</summary>
-    public async Task<RefreshUserPortfolioResult> ExecuteAsync(string userId, CancellationToken ct = default)
+    public async Task<RefreshUserPortfolioResult> ExecuteAsync(Guid userId, CancellationToken ct = default)
     {
         var assetIds = (await movements.GetAssetIdsForUserAsync(userId, ct)).ToList();
 

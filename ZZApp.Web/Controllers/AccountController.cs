@@ -306,7 +306,7 @@ public class AccountController : Controller
         || await _userManager.FindByEmailAsync(userNameOrEmail) != null;
 
     /// <summary>Tells whether an account other than the given one already uses the value as its user name or as its email.</summary>
-    private async Task<bool> IsTakenByAnotherAsync(string userNameOrEmail, string userId)
+    private async Task<bool> IsTakenByAnotherAsync(string userNameOrEmail, Guid userId)
     {
         var byName = await _userManager.FindByNameAsync(userNameOrEmail);
         var byEmail = await _userManager.FindByEmailAsync(userNameOrEmail);
