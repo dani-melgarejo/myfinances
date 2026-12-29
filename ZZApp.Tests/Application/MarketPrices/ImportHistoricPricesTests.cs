@@ -32,7 +32,7 @@ public class ImportHistoricPricesTests
         _assets,
         _marketData,
         _provider,
-        new MarketHours(new TimeSpan(14, 30, 0), new TimeSpan(21, 0, 0)),
+        new InMemoryMarketScheduleRepository(),
         _clock,
         NullLogger<ImportHistoricPrices>.Instance);
 

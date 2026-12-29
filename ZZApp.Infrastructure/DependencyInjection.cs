@@ -7,6 +7,7 @@ using ZZApp.Application.Common;
 using ZZApp.Application.Currencies;
 using ZZApp.Application.ExchangeRates;
 using ZZApp.Application.MarketPrices;
+using ZZApp.Application.MarketSchedules;
 using ZZApp.Application.Movements;
 using ZZApp.Application.Possessions;
 using ZZApp.Application.Reports;
@@ -37,6 +38,7 @@ public static class DependencyInjection
         services.AddScoped<ICurrencyRepository, EfCurrencyRepository>();
         services.AddScoped<IExchangeRateRepository, EfExchangeRateRepository>();
         services.AddScoped<IMarketDataRepository, EfMarketDataRepository>();
+        services.AddScoped<IMarketScheduleRepository, EfMarketScheduleRepository>();
         services.AddScoped<IMovementRepository, EfMovementRepository>();
         services.AddScoped<IPossessionRepository, EfPossessionRepository>();
         services.AddScoped<IPortfolioReportQueries, SqlPortfolioReportQueries>();

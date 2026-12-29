@@ -3,7 +3,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using ZZApp.Application;
 using ZZApp.Application.Common;
-using ZZApp.Domain;
 using ZZApp.Infrastructure;
 using ZZApp.Infrastructure.Persistence;
 using ZZApp.Web.Controllers;
@@ -23,7 +22,6 @@ public class CompositionRootTests
 
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddSingleton(new MarketHours(new TimeSpan(14, 30, 0), new TimeSpan(21, 0, 0)));
         services.AddApplication();
         services.AddInfrastructure(configuration);
         return services;

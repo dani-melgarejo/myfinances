@@ -1,0 +1,54 @@
+@model EditMarketScheduleViewModel
+
+@{
+    ViewData["Title"] = "Horario de Mercado";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-business-time"></i> Horario de Mercado
+                </h5>
+            </div>
+            <div class="card-body">
+                <partial name="~/Views/MarketData/_Messages.cshtml" />
+                <p class="text-muted">
+                    Horario de NYSE/NASDAQ en UTC. Mientras el mercado está abierto, los datos históricos se traen hasta el día hábil anterior.
+                </p>
+                <form asp-action="Index" method="post">
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="OpenTimeUtc" class="form-label"></label>
+                                <input asp-for="OpenTimeUtc" type="time" asp-format="{0:hh\:mm}" class="form-control" />
+                                <span asp-validation-for="OpenTimeUtc" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label asp-for="CloseTimeUtc" class="form-label"></label>
+                                <input asp-for="CloseTimeUtc" type="time" asp-format="{0:hh\:mm}" class="form-control" />
+                                <span asp-validation-for="CloseTimeUtc" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    @if (Model.UpdatedAt != null)
+                    {
+                        <p class="text-muted">
+                            <small>Última modificación: @Model.UpdatedAt.Value.ToString("yyyy-MM-dd HH:mm") UTC</small>
+                        </p>
+                    }
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Guardar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

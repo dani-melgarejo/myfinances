@@ -39,8 +39,6 @@ public class HistoricControllerTests : IDisposable
         {
             builder.UseEnvironment("Production");
             builder.UseSetting("ConnectionStrings:DefaultConnection", _fixture.ConnectionString);
-            builder.UseSetting("MarketHours:OpenTimeUtc", "13:30");
-            builder.UseSetting("MarketHours:CloseTimeUtc", "20:00");
             builder.ConfigureTestServices(services =>
             {
                 services.AddSingleton<IClock>(_clock);

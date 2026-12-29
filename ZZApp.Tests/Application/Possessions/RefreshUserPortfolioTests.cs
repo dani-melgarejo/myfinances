@@ -15,7 +15,7 @@ public class RefreshUserPortfolioTests
     private readonly InMemoryPossessionRepository _possessions = new();
     private readonly FakeMarketPriceProvider _provider = new();
     private readonly FakeClock _clock = new(new DateTime(2025, 1, 3, 22, 0, 0, DateTimeKind.Utc));
-    private readonly MarketHours _hours = new(new TimeSpan(14, 30, 0), new TimeSpan(21, 0, 0));
+    private readonly InMemoryMarketScheduleRepository _hours = new();
     private readonly Asset _aaa = Asset.Create("AAA", null);
     private readonly Asset _bbb = Asset.Create("BBB", 2);
 

@@ -1,6 +1,7 @@
 using ZZApp.Application.Assets;
 using ZZApp.Application.Common;
 using ZZApp.Application.MarketPrices;
+using ZZApp.Application.MarketSchedules;
 using ZZApp.Application.Movements;
 using ZZApp.Domain;
 
@@ -15,7 +16,7 @@ public sealed class RefreshUserPortfolio(
     ImportHistoricPrices importHistoricPrices,
     RebuildPossessionsForAsset rebuildPossessions,
     SyncPossessionCurrencies syncPossessionCurrencies,
-    MarketHours marketHours,
+    IMarketScheduleRepository marketSchedules,
     IClock clock)
 {
     private const string BenchmarkTicker = "^GSPC";
@@ -33,6 +34,7 @@ public sealed class RefreshUserPortfolio(
 
         var portfolioAssets = await assets.GetByIdsAsync(assetIds, ct);
 
+        var marketHours = (await marketSchedules.GetAsync(ct)).Hours;
         var now = clock.UtcNow;
         var effectiveDate = marketHours.EffectiveDataDateAt(now);
 

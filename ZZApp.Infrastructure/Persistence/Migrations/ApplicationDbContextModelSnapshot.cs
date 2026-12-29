@@ -47,6 +47,15 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         .HasFilter("[NormalizedName] IS NOT NULL");
 
                     b.ToTable("AspNetRoles", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = "7d3c1f0a-5b0e-4c57-9a52-2f6f0b8f4a11",
+                            ConcurrencyStamp = "c1a9e6d2-3f47-4b8e-8d15-6e0a9b7c2d34",
+                            Name = "ADMIN",
+                            NormalizedName = "ADMIN"
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -504,6 +513,36 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         .IsUnique();
 
                     b.ToTable("stocks_data", (string)null);
+                });
+
+            modelBuilder.Entity("ZZApp.Domain.MarketSchedule", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<TimeSpan>("CloseTimeUtc")
+                        .HasColumnType("time(0)");
+
+                    b.Property<TimeSpan>("OpenTimeUtc")
+                        .HasColumnType("time(0)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("market_schedule", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CloseTimeUtc = new TimeSpan(0, 20, 0, 0, 0),
+                            OpenTimeUtc = new TimeSpan(0, 13, 30, 0, 0)
+                        });
                 });
 
             modelBuilder.Entity("ZZApp.Domain.Movement", b =>

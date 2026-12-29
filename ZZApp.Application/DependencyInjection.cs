@@ -3,6 +3,7 @@ using ZZApp.Application.Assets;
 using ZZApp.Application.Currencies;
 using ZZApp.Application.ExchangeRates;
 using ZZApp.Application.MarketPrices;
+using ZZApp.Application.MarketSchedules;
 using ZZApp.Application.Movements;
 using ZZApp.Application.Possessions;
 using ZZApp.Application.Reports;
@@ -34,6 +35,10 @@ public static class DependencyInjection
         services.AddScoped<ImportHistoricPrices>();
         services.AddScoped<GetStockQuotes>();
         services.AddScoped<SaveStockQuotes>();
+
+        services.AddScoped<GetMarketSchedule>();
+        services.AddScoped<GetMarketStatus>();
+        services.AddScoped<UpdateMarketSchedule>();
 
         services.AddScoped<AddMovement>();
         services.AddScoped<UpdateMovement>();

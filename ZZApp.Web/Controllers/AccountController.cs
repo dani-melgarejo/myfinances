@@ -62,6 +62,12 @@ public class AccountController : Controller
         return View(model);
     }
 
+    public IActionResult AccessDenied()
+    {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        return View();
+    }
+
     [AllowAnonymous]
     public IActionResult ForgotPassword()
     {

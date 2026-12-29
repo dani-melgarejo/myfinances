@@ -1,0 +1,14 @@
+@{
+    ViewData["Title"] = "Access denied";
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="alert alert-warning" role="alert">
+            <i class="fas fa-lock"></i> You do not have permission to open this page.
+        </div>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to the dashboard
+        </a>
+    </div>
+</div>
