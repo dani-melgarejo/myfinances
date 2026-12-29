@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -14,7 +13,7 @@ using ZZApp.Tests.Support;
 
 namespace ZZApp.Tests.Web;
 
-public class HistoricControllerTests : IDisposable
+public class ToolsControllerTests : IDisposable
 {
     private static readonly DateTime WednesdayMarketOpen = new(2025, 1, 8, 15, 0, 0, DateTimeKind.Utc);
     private static readonly DateTime WednesdayMarketClosed = new(2025, 1, 8, 22, 0, 0, DateTimeKind.Utc);
@@ -28,7 +27,7 @@ public class HistoricControllerTests : IDisposable
     private readonly HttpClient _client;
     private readonly string _userId;
 
-    public HistoricControllerTests()
+    public ToolsControllerTests()
     {
         using (var db = _fixture.CreateContext())
         {
@@ -79,22 +78,11 @@ public class HistoricControllerTests : IDisposable
     }
 
     [Fact]
-    public async Task Index_shows_the_market_hours()
-    {
-        var response = await _client.GetAsync("/Historic");
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var html = await response.Content.ReadAsStringAsync();
-        Assert.Contains("13:30", html);
-        Assert.Contains("20:00", html);
-    }
-
-    [Fact]
     public async Task Completing_while_the_market_is_open_imports_only_what_is_behind_the_previous_business_day()
     {
         _prices.Prices.AddRange([Price(6, 22m), Price(7, 23m)]);
 
-        var response = await _client.PostAsync("/Historic/CompleteAllAssets", EmptyForm);
+        var response = await _client.PostAsync("/Tools/CompleteAllAssets", EmptyForm);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var json = await JsonAsync(response);
@@ -120,7 +108,7 @@ public class HistoricControllerTests : IDisposable
     {
         _prices.Prices.AddRange([Price(6, 22m), Price(7, 23m)]);
 
-        await _client.PostAsync("/Historic/CompleteAllAssets", EmptyForm);
+        await _client.PostAsync("/Tools/CompleteAllAssets", EmptyForm);
 
         using var db = _fixture.CreateContext();
         var possessions = await db.Possessions.OrderBy(p => p.Date).ToListAsync();
@@ -136,7 +124,7 @@ public class HistoricControllerTests : IDisposable
     {
         _clock.UtcNow = WednesdayMarketClosed;
 
-        var json = await JsonAsync(await _client.PostAsync("/Historic/CompleteAllAssets", EmptyForm));
+        var json = await JsonAsync(await _client.PostAsync("/Tools/CompleteAllAssets", EmptyForm));
 
         Assert.EndsWith("Mercado CERRADO - Trayendo datos hasta: 2025-01-08 (incluye día actual)", json.GetProperty("message").GetString());
         Assert.False(json.GetProperty("marketStatus").GetProperty("isOpen").GetBoolean());
@@ -153,7 +141,7 @@ public class HistoricControllerTests : IDisposable
         _prices.UnavailableTickers.Add("BBB");
         _prices.Prices.Add(Price(8, 13m));
 
-        var response = await _client.PostAsync("/Historic/CompleteAllAssets", EmptyForm);
+        var response = await _client.PostAsync("/Tools/CompleteAllAssets", EmptyForm);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         using var db = _fixture.CreateContext();
@@ -166,7 +154,7 @@ public class HistoricControllerTests : IDisposable
     {
         _prices.FailWith = new InvalidOperationException("source down");
 
-        var response = await _client.PostAsync("/Historic/CompleteAllAssets", EmptyForm);
+        var response = await _client.PostAsync("/Tools/CompleteAllAssets", EmptyForm);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("source down", (await JsonAsync(response)).GetProperty("error").GetString());
@@ -177,7 +165,7 @@ public class HistoricControllerTests : IDisposable
     {
         RatesFromTheApi();
 
-        var response = await _client.PostAsync("/Historic/UpdateExchangeRates", EmptyForm);
+        var response = await _client.PostAsync("/Tools/UpdateExchangeRates", EmptyForm);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var json = await JsonAsync(response);
@@ -201,7 +189,7 @@ public class HistoricControllerTests : IDisposable
     [Fact]
     public async Task Updating_exchange_rates_reports_an_error_when_the_api_gives_nothing()
     {
-        var response = await _client.PostAsync("/Historic/UpdateExchangeRates", EmptyForm);
+        var response = await _client.PostAsync("/Tools/UpdateExchangeRates", EmptyForm);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(
@@ -215,76 +203,10 @@ public class HistoricControllerTests : IDisposable
     {
         _rates.FailWith = new HttpRequestException("api down");
 
-        var response = await _client.PostAsync("/Historic/UpdateExchangeRates", EmptyForm);
+        var response = await _client.PostAsync("/Tools/UpdateExchangeRates", EmptyForm);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal("Error actualizando cotizaciones: api down", (await JsonAsync(response)).GetProperty("error").GetString());
-    }
-
-    [Fact]
-    public async Task Updating_specific_currencies_stores_only_those()
-    {
-        RatesFromTheApi();
-
-        var response = await _client.PostAsJsonAsync("/Historic/UpdateSpecificExchangeRates", new[] { "GBP" });
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var json = await JsonAsync(response);
-        Assert.Equal("Cotizaciones actualizadas para GBP. Procesadas: 1", json.GetProperty("message").GetString());
-        var details = json.GetProperty("details");
-        Assert.Equal(["GBP"], details.GetProperty("requestedCurrencies").EnumerateArray().Select(c => c.GetString()));
-        Assert.Equal(["GBP"], details.GetProperty("processedCurrencies").EnumerateArray().Select(c => c.GetString()));
-        Assert.Equal((1, 1, 0), (details.GetProperty("totalProcessed").GetInt32(), details.GetProperty("newRates").GetInt32(), details.GetProperty("updatedRates").GetInt32()));
-        Assert.Equal(0.8m, await LatestRateFromUsdToAsync(3));
-        Assert.Equal(0.5m, await LatestRateFromUsdToAsync(2));
-    }
-
-    [Fact]
-    public async Task Updating_specific_currencies_without_any_code_is_refused()
-    {
-        var response = await _client.PostAsJsonAsync("/Historic/UpdateSpecificExchangeRates", Array.Empty<string>());
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal("No se especificaron códigos de moneda", (await JsonAsync(response)).GetProperty("error").GetString());
-        Assert.Null(_rates.RequestedBase);
-    }
-
-    [Fact]
-    public async Task Updating_specific_currencies_reports_an_error_when_the_api_gives_nothing()
-    {
-        var response = await _client.PostAsJsonAsync("/Historic/UpdateSpecificExchangeRates", new[] { "GBP" });
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.Equal("Failed to fetch exchange rates from API", (await JsonAsync(response)).GetProperty("error").GetString());
-    }
-
-    [Fact]
-    public async Task Exchange_rate_status_answers_that_the_api_is_available()
-    {
-        var json = await JsonAsync(await _client.GetAsync("/Historic/GetExchangeRateStatus"));
-
-        Assert.Equal("Estado de cotizaciones disponible", json.GetProperty("message").GetString());
-        Assert.Equal("ExchangeRate-API disponible", json.GetProperty("apiStatus").GetString());
-    }
-
-    [Fact]
-    public async Task Updating_possession_currencies_copies_each_assets_currency_to_its_possessions()
-    {
-        _prices.Prices.AddRange([Price(6, 22m), Price(7, 23m)]);
-        await _client.PostAsync("/Historic/CompleteAllAssets", EmptyForm);
-        using (var db = _fixture.CreateContext())
-        {
-            await db.Database.ExecuteSqlAsync($"UPDATE assets SET currency_id = 3 WHERE Id = {_ids.BbbId}");
-        }
-
-        var response = await _client.PostAsync("/Historic/UpdatePossessionsCurrency", EmptyForm);
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal(
-            "Información de moneda actualizada para todas las posesiones basándose en sus assets",
-            (await JsonAsync(response)).GetProperty("message").GetString());
-        using var check = _fixture.CreateContext();
-        Assert.All(await check.Possessions.Where(p => p.AssetId == _ids.BbbId).ToListAsync(), p => Assert.Equal(3, p.CurrencyId));
     }
 
     [Fact]
@@ -296,9 +218,45 @@ public class HistoricControllerTests : IDisposable
             await db.Users.ExecuteDeleteAsync();
         }
 
-        var response = await _client.PostAsync("/Historic/CompleteAllAssets", EmptyForm);
+        var response = await _client.PostAsync("/Tools/CompleteAllAssets", EmptyForm);
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Empty(_prices.Requests);
+    }
+
+    [Fact]
+    public async Task The_historic_page_and_its_menu_link_are_gone_while_the_tools_stay_in_the_menu()
+    {
+        var response = await _client.GetAsync("/Historic");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        var home = await _client.GetStringAsync("/");
+        Assert.DoesNotContain("/Historic", home);
+        Assert.DoesNotContain("Ver Histórico", home);
+        Assert.Contains("$.post('/Tools/CompleteAllAssets')", home);
+        Assert.Contains("$.post('/Tools/UpdateExchangeRates')", home);
+        Assert.DoesNotContain("Actualizar Posesiones", home);
+        Assert.DoesNotContain("menu-update-possessions", home);
+    }
+
+    [Theory]
+    [InlineData("/Historic/CompleteAllAssets")]
+    [InlineData("/Historic/UpdateExchangeRates")]
+    [InlineData("/Tools/UpdateSpecificExchangeRates")]
+    [InlineData("/Tools/UpdatePossessionsCurrency")]
+    public async Task The_actions_that_only_the_historic_page_used_are_gone(string url)
+    {
+        var response = await _client.PostAsync(url, EmptyForm);
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Each_menu_tool_removes_its_loading_message_when_the_request_ends()
+    {
+        var home = await _client.GetStringAsync("/");
+
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(home, @"const loading = showMenuAlert\('info'").Count);
+        Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(home, @"\.always\(function\s*\(\)\s*\{\s*closeMenuAlert\(loading\);").Count);
     }
 }

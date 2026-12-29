@@ -156,12 +156,8 @@ public class MarketScheduleControllerTests : IDisposable
         var page = await TextAsync(await admin.GetAsync("/MarketSchedule"));
         Assert.Contains("Horario de mercado actualizado.", page);
         Assert.Contains("value=\"16:00\"", page);
-        var historic = await admin.GetStringAsync("/Historic");
-        Assert.Contains("16:00", historic);
-        Assert.Contains("21:00", historic);
-        Assert.Contains("CERRADO", historic);
         var completed = JsonDocument.Parse(
-            await (await admin.PostAsync("/Historic/CompleteAllAssets", EmptyForm)).Content.ReadAsStringAsync()).RootElement;
+            await (await admin.PostAsync("/Tools/CompleteAllAssets", EmptyForm)).Content.ReadAsStringAsync()).RootElement;
         var status = completed.GetProperty("marketStatus");
         Assert.False(status.GetProperty("isOpen").GetBoolean());
         Assert.Equal("2025-01-08", status.GetProperty("effectiveDate").GetString());
@@ -174,11 +170,13 @@ public class MarketScheduleControllerTests : IDisposable
     {
         var admin = await AdminClientAsync();
 
-        var historic = await admin.GetStringAsync("/Historic");
+        var completed = JsonDocument.Parse(
+            await (await admin.PostAsync("/Tools/CompleteAllAssets", EmptyForm)).Content.ReadAsStringAsync()).RootElement;
 
-        Assert.Contains("ABIERTO", historic);
-        Assert.Contains("13:30", historic);
-        Assert.Contains("20:00", historic);
+        var status = completed.GetProperty("marketStatus");
+        Assert.True(status.GetProperty("isOpen").GetBoolean());
+        Assert.Equal("13:30", status.GetProperty("openTimeUtc").GetString());
+        Assert.Equal("20:00", status.GetProperty("closeTimeUtc").GetString());
     }
 
     [Theory]
