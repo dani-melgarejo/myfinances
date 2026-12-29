@@ -8,3 +8,4 @@ obj/
 
 /ZZApp.Web/Properties/PublishProfiles
 /.vscode
+ZZApp.Web/appsettings.Development.json
