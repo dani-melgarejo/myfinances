@@ -3,6 +3,7 @@ using ZZApp.Application.Movements;
 using ZZApp.Application.Possessions;
 using ZZApp.Domain;
 using ZZApp.Tests.Fakes;
+using ZZApp.Tests.Support;
 
 namespace ZZApp.Tests.Application.Movements;
 
@@ -82,7 +83,7 @@ public class MovementUseCaseTests
             Id = existing.Id, AssetId = 5, Operation = 1, Date = new DateTime(2025, 1, 6, 9, 0, 0), Quantity = 2m, Price = 11m
         };
 
-        var updated = await Update().ExecuteAsync(model);
+        var updated = await Update().ExecuteAsync(model, "u1");
 
         Assert.True(updated);
         Assert.Equal(MovementOperation.Sell, existing.Operation);
@@ -95,7 +96,7 @@ public class MovementUseCaseTests
     [Fact]
     public async Task UpdateMovement_returns_false_when_missing()
     {
-        var updated = await Update().ExecuteAsync(new StockMovementViewModel { Id = 99, Quantity = 1m });
+        var updated = await Update().ExecuteAsync(new StockMovementViewModel { Id = 99, Quantity = 1m }, "u1");
 
         Assert.False(updated);
         Assert.Empty(_possessions.Replacements);
@@ -108,7 +109,7 @@ public class MovementUseCaseTests
         var savesBefore = _movements.SaveCount;
         var model = new StockMovementViewModel { Id = existing.Id, AssetId = 5, Date = Afternoon, Quantity = -1m, Price = 11m };
 
-        await Assert.ThrowsAsync<DomainException>(() => Update().ExecuteAsync(model));
+        await Assert.ThrowsAsync<DomainException>(() => Update().ExecuteAsync(model, "u1"));
 
         Assert.Equal(10m, existing.Quantity);
         Assert.Equal(savesBefore, _movements.SaveCount);
@@ -120,7 +121,7 @@ public class MovementUseCaseTests
     {
         var existing = await ExistingAsync();
 
-        var deleted = await Delete().ExecuteAsync(existing.Id);
+        var deleted = await Delete().ExecuteAsync(existing.Id, "u1");
 
         Assert.True(deleted);
         Assert.Empty(_movements.Items);
@@ -128,7 +129,53 @@ public class MovementUseCaseTests
     }
 
     [Fact]
-    public async Task DeleteMovement_returns_false_when_missing() => Assert.False(await Delete().ExecuteAsync(99));
+    public async Task DeleteMovement_returns_false_when_missing() => Assert.False(await Delete().ExecuteAsync(99, "u1"));
+
+    [Fact]
+    public async Task UpdateMovement_of_another_users_movement_returns_false_and_changes_nothing()
+    {
+        var existing = await ExistingAsync();
+        var savesBefore = _movements.SaveCount;
+        var model = new StockMovementViewModel { Id = existing.Id, AssetId = 5, Date = Afternoon, Quantity = 2m, Price = 11m };
+
+        var updated = await Update().ExecuteAsync(model, "intruder");
+
+        Assert.False(updated);
+        Assert.Equal(10m, existing.Quantity);
+        Assert.Equal(savesBefore, _movements.SaveCount);
+        Assert.Empty(_possessions.Replacements);
+    }
+
+    [Fact]
+    public async Task DeleteMovement_of_another_users_movement_returns_false_and_keeps_it()
+    {
+        var existing = await ExistingAsync();
+
+        var deleted = await Delete().ExecuteAsync(existing.Id, "intruder");
+
+        Assert.False(deleted);
+        Assert.Single(_movements.Items);
+    }
+
+    [Fact]
+    public async Task GetMovement_of_another_users_movement_returns_null()
+    {
+        var existing = await ExistingAsync();
+        var useCase = new GetMovement(_movements, NullLogger<GetMovement>.Instance);
+
+        Assert.Null(await useCase.ExecuteAsync(existing.Id, "intruder"));
+    }
+
+    [Fact]
+    public async Task A_movement_without_owner_belongs_to_nobody()
+    {
+        _movements.Items.Add(TestMovements.Loaded(5, 0, Afternoon, 1m, 1m, userId: null));
+        var orphanId = _movements.Items.Last().Id;
+        var useCase = new GetMovement(_movements, NullLogger<GetMovement>.Instance);
+
+        Assert.Null(await useCase.ExecuteAsync(orphanId, ""));
+        Assert.False(await Delete().ExecuteAsync(orphanId, ""));
+    }
 
     [Fact]
     public async Task GetMovement_returns_details_or_null()
@@ -136,8 +183,8 @@ public class MovementUseCaseTests
         var existing = await ExistingAsync();
         var useCase = new GetMovement(_movements, NullLogger<GetMovement>.Instance);
 
-        Assert.Equal(10m, (await useCase.ExecuteAsync(existing.Id))?.Quantity);
-        Assert.Null(await useCase.ExecuteAsync(99));
+        Assert.Equal(10m, (await useCase.ExecuteAsync(existing.Id, "u1"))?.Quantity);
+        Assert.Null(await useCase.ExecuteAsync(99, "u1"));
     }
 
     [Fact]

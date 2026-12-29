@@ -25,5 +25,9 @@ public static class Approved
         Assert.Equal(expected, json);
     }
 
+    /// <summary>Returns the content of Characterization/Approved/{name}.json.</summary>
+    public static string Read(string name) =>
+        File.ReadAllText(Path.Combine(Path.GetDirectoryName(SourcePath())!, "..", "Characterization", "Approved", name + ".json"));
+
     private static string SourcePath([CallerFilePath] string path = "") => path;
 }

@@ -28,12 +28,7 @@ public class LogoutTests : IDisposable
 
     private async Task<HttpClient> SignedInClientAsync()
     {
-        var client = _factory.CreateClient(new WebApplicationFactoryClientOptions
-        {
-            BaseAddress = new Uri("https://localhost"),
-            AllowAutoRedirect = false,
-            HandleCookies = true
-        });
+        var client = TestClients.Create(_factory);
         await client.PostAsync("/Account/Register", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["Name"] = "New User",
@@ -68,7 +63,7 @@ public class LogoutTests : IDisposable
     {
         var client = await SignedInClientAsync();
 
-        var response = await client.PostAsync("/Account/Logout", new FormUrlEncodedContent(new Dictionary<string, string>()));
+        var response = await client.PostWithoutTokenAsync("/Account/Logout", new FormUrlEncodedContent(new Dictionary<string, string>()));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/")).StatusCode);

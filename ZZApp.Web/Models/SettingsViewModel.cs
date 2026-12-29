@@ -11,9 +11,13 @@ public class SettingsViewModel
     public string Name { get; set; } = string.Empty;
 
     [Required]
+    [Display(Name = "User name")]
+    public string UserName { get; set; } = string.Empty;
+
+    [Required]
     [EmailAddress]
     [Display(Name = "Email")]
-    public string UserName { get; set; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
 
     [Display(Name = "Current Email")]
     public string CurrentUserName { get; set; } = string.Empty;

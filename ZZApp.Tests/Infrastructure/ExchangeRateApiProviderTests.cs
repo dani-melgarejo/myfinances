@@ -1,5 +1,6 @@
 using System.Net;
 using System.Text;
+using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using ZZApp.Infrastructure.ExchangeRates;
 
@@ -54,5 +55,41 @@ public class ExchangeRateApiProviderTests
         var handler = new StubHandler(HttpStatusCode.InternalServerError, "");
 
         await Assert.ThrowsAsync<HttpRequestException>(() => Provider(handler).GetLatestRatesAsync("USD", default));
+    }
+
+    [Fact]
+    public void The_response_of_the_api_maps_every_field()
+    {
+        var options = new JsonSerializerOptions
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+            PropertyNameCaseInsensitive = true
+        };
+
+        var response = JsonSerializer.Deserialize<ExchangeRateApiResponse>(
+            """
+            {
+              "result": "success",
+              "documentation": "https://www.exchangerate-api.com/docs",
+              "terms_of_use": "https://www.exchangerate-api.com/terms",
+              "time_last_update_unix": 1735689601,
+              "time_last_update_utc": "Wed, 01 Jan 2025 00:00:01 +0000",
+              "time_next_update_unix": 1735776001,
+              "time_next_update_utc": "Thu, 02 Jan 2025 00:00:01 +0000",
+              "base_code": "USD",
+              "conversion_rates": { "USD": 1, "EUR": 0.96 }
+            }
+            """,
+            options)!;
+
+        Assert.Equal("success", response.Result);
+        Assert.Equal("https://www.exchangerate-api.com/docs", response.Documentation);
+        Assert.Equal("https://www.exchangerate-api.com/terms", response.TermsOfUse);
+        Assert.Equal(1735689601, response.TimeLastUpdateUnix);
+        Assert.Equal("Wed, 01 Jan 2025 00:00:01 +0000", response.TimeLastUpdateUtc);
+        Assert.Equal(1735776001, response.TimeNextUpdateUnix);
+        Assert.Equal("Thu, 02 Jan 2025 00:00:01 +0000", response.TimeNextUpdateUtc);
+        Assert.Equal("USD", response.BaseCode);
+        Assert.Equal(0.96m, response.ConversionRates["EUR"]);
     }
 }

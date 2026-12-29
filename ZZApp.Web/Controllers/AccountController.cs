@@ -19,11 +19,13 @@ public class AccountController : Controller
         _userManager = userManager;
     }
 
+    [AllowAnonymous]
     public IActionResult Login()
     {
         return View();
     }
 
+    [AllowAnonymous]
     [HttpPost]
     public async Task<IActionResult> Login(LoginViewModel model)
     {
@@ -46,11 +48,13 @@ public class AccountController : Controller
         return View(model);
     }
 
+    [AllowAnonymous]
     public IActionResult Register()
     {
         return View();
     }
 
+    [AllowAnonymous]
     [HttpPost]
     public async Task<IActionResult> Register(RegisterViewModel model)
     {
@@ -83,6 +87,7 @@ public class AccountController : Controller
     }
 
     /// <summary>Sends the browser to the external provider, or back to the login page when that provider is not available.</summary>
+    [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> ExternalLogin(string provider)
@@ -99,6 +104,7 @@ public class AccountController : Controller
     }
 
     /// <summary>Signs in the user the external provider returned: the one already linked, else the account with that email, else a new one.</summary>
+    [AllowAnonymous]
     public async Task<IActionResult> ExternalLoginCallback(string? remoteError = null)
     {
         var info = remoteError == null ? await _signInManager.GetExternalLoginInfoAsync() : null;
@@ -172,6 +178,14 @@ public class AccountController : Controller
         await _userManager.FindByNameAsync(userNameOrEmail) != null
         || await _userManager.FindByEmailAsync(userNameOrEmail) != null;
 
+    /// <summary>Tells whether an account other than the given one already uses the value as its user name or as its email.</summary>
+    private async Task<bool> IsTakenByAnotherAsync(string userNameOrEmail, string userId)
+    {
+        var byName = await _userManager.FindByNameAsync(userNameOrEmail);
+        var byEmail = await _userManager.FindByEmailAsync(userNameOrEmail);
+        return (byName != null && byName.Id != userId) || (byEmail != null && byEmail.Id != userId);
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
@@ -195,6 +209,7 @@ public class AccountController : Controller
             Id = user.Id,
             Name = user.Name ?? string.Empty,
             UserName = user.UserName ?? string.Empty,
+            Email = user.Email ?? string.Empty,
             CurrentUserName = user.UserName ?? string.Empty
         };
 
@@ -229,14 +244,26 @@ public class AccountController : Controller
                 hasChanges = true;
             }
 
+            if (!string.Equals(user.Email, model.Email, StringComparison.OrdinalIgnoreCase))
+            {
+                if (await IsTakenByAnotherAsync(model.Email, user.Id))
+                {
+                    ModelState.AddModelError("Email", "This email is already registered.");
+                    model.CurrentUserName = user.UserName ?? string.Empty;
+                    return View(model);
+                }
+
+                user.Email = model.Email;
+                hasChanges = true;
+            }
+
             // Actualizar email/username si cambió
             if (user.UserName != model.UserName)
             {
                 // Verificar que el nuevo username no exista
-                var existingUser = await _userManager.FindByNameAsync(model.UserName);
-                if (existingUser != null && existingUser.Id != user.Id)
+                if (await IsTakenByAnotherAsync(model.UserName, user.Id))
                 {
-                    ModelState.AddModelError("UserName", "This email is already taken.");
+                    ModelState.AddModelError("UserName", "This user name is already taken.");
                     model.CurrentUserName = user.UserName ?? string.Empty;
                     return View(model);
                 }

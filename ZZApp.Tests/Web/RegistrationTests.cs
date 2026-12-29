@@ -29,12 +29,7 @@ public class RegistrationTests : IDisposable
         _fixture.Dispose();
     }
 
-    private HttpClient Client() => _factory.CreateClient(new WebApplicationFactoryClientOptions
-    {
-        BaseAddress = new Uri("https://localhost"),
-        AllowAutoRedirect = false,
-        HandleCookies = true
-    });
+    private HttpClient Client() => TestClients.Create(_factory);
 
     private static FormUrlEncodedContent RegistrationForm(string userName, string email) => new(new Dictionary<string, string>
     {

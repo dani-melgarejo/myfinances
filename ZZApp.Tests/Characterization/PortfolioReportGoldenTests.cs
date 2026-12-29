@@ -18,6 +18,7 @@ public class PortfolioReportGoldenTests : IClassFixture<PortfolioReportGoldenTes
     [Theory]
     [InlineData(null, "usd")]
     [InlineData(2, "eur")]
+    [InlineData(9999, "usd")]
     public async Task Summary_report(int? targetCurrencyId, string label)
     {
         using var db = _database.Fixture.CreateContext();
@@ -28,6 +29,7 @@ public class PortfolioReportGoldenTests : IClassFixture<PortfolioReportGoldenTes
     [Theory]
     [InlineData(null, "usd")]
     [InlineData(2, "eur")]
+    [InlineData(9999, "usd")]
     public async Task Monthly_report(int? targetCurrencyId, string label)
     {
         using var db = _database.Fixture.CreateContext();
@@ -38,6 +40,7 @@ public class PortfolioReportGoldenTests : IClassFixture<PortfolioReportGoldenTes
     [Theory]
     [InlineData(null, "usd")]
     [InlineData(2, "eur")]
+    [InlineData(9999, "usd")]
     public async Task Daily_report(int? targetCurrencyId, string label)
     {
         using var db = _database.Fixture.CreateContext();
@@ -48,6 +51,7 @@ public class PortfolioReportGoldenTests : IClassFixture<PortfolioReportGoldenTes
     [Theory]
     [InlineData(null, "usd")]
     [InlineData(2, "eur")]
+    [InlineData(9999, "usd")]
     public async Task Chart_comparison(int? targetCurrencyId, string label)
     {
         using var db = _database.Fixture.CreateContext();

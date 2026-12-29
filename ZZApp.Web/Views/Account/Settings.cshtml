@@ -300,10 +300,16 @@
                 </div>
 
                 <div class="form-group">
-                    <label asp-for="UserName" class="form-label">Email Address</label>
-                    <input asp-for="UserName" class="form-control" placeholder="Enter your email" />
+                    <label asp-for="UserName" class="form-label">User name</label>
+                    <input asp-for="UserName" class="form-control" placeholder="Enter your user name" />
                     <span asp-validation-for="UserName" class="text-danger"></span>
-                    <small class="help-text">This email will be used for login</small>
+                    <small class="help-text">You can log in with your user name or your email</small>
+                </div>
+
+                <div class="form-group">
+                    <label asp-for="Email" class="form-label">Email Address</label>
+                    <input asp-for="Email" type="email" class="form-control" placeholder="Enter your email" autocomplete="email" />
+                    <span asp-validation-for="Email" class="text-danger"></span>
                 </div>
 
                 <!-- Sección de Cambio de Contraseña -->
