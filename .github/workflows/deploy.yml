@@ -1,0 +1,55 @@
+name: Deploy
+
+# Publica la aplicacion web en MonsterASP.NET cada vez que se mergea una PR a main.
+# Las credenciales de Web Deploy estan en los secrets del repositorio: no figuran en el codigo ni en los logs.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Si se mergean dos PR seguidas, la segunda publicacion espera a que termine la primera
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      # Si un test falla, no se publica
+      - name: Run tests
+        run: dotnet test ZZApp.sln
+
+      - name: Publish
+        run: dotnet publish ZZApp.Web/ZZApp.Web.csproj --configuration Release --output ./publish --runtime win-x86
+
+      # Si la salida trae un archivo de configuracion local o de credenciales, no se publica
+      - name: Check publish output for credential files
+        shell: pwsh
+        run: |
+          $forbidden = Get-ChildItem ./publish -Recurse -File |
+            Where-Object { $_.Name -match '^appsettings\.Development\.json$|^secrets\.json$|\.pubxml(\.user)?$|\.user$|^\.env' }
+          if ($forbidden) {
+            $forbidden | ForEach-Object { Write-Host "No se puede publicar: $($_.FullName)" }
+            exit 1
+          }
+
+      - name: Deploy to MonsterASP.NET
+        uses: rasmusbuchholdt/simply-web-deploy@2.2.0
+        with:
+          website-name: ${{ secrets.WEBSITE_NAME }}
+          server-computer-name: ${{ secrets.SERVER_COMPUTER_NAME }}
+          server-username: ${{ secrets.SERVER_USERNAME }}
+          server-password: ${{ secrets.SERVER_PASSWORD }}
+          source-path: '\publish\'
