@@ -41,7 +41,7 @@ public class AccountController : Controller
 
     [AllowAnonymous]
     [HttpPost]
-    public async Task<IActionResult> Login(LoginViewModel model)
+    public async Task<IActionResult> Login(LoginViewModel model, string? returnUrl = null)
     {
         if (ModelState.IsValid)
         {
@@ -51,7 +51,7 @@ public class AccountController : Controller
                 : await _signInManager.PasswordSignInAsync(user, model.Password, model.RememberMe, lockoutOnFailure: false);
             if (result.Succeeded)
             {
-                return RedirectToAction("Index", "Home");
+                return RedirectAfterSignIn(returnUrl);
             }
             else
             {
@@ -154,7 +154,7 @@ public class AccountController : Controller
 
     [AllowAnonymous]
     [HttpPost]
-    public async Task<IActionResult> Register(RegisterViewModel model)
+    public async Task<IActionResult> Register(RegisterViewModel model, string? returnUrl = null)
     {
         if (ModelState.IsValid && await IsTakenAsync(model.UserName))
         {
@@ -173,7 +173,7 @@ public class AccountController : Controller
             if (result.Succeeded)
             {
                 await _signInManager.SignInAsync(user, isPersistent: false);
-                return RedirectToAction("Index", "Home");
+                return RedirectAfterSignIn(returnUrl);
             }
             foreach (var error in result.Errors)
             {
@@ -188,7 +188,7 @@ public class AccountController : Controller
     [AllowAnonymous]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> ExternalLogin(string provider)
+    public async Task<IActionResult> ExternalLogin(string provider, string? returnUrl = null)
     {
         var schemes = await _signInManager.GetExternalAuthenticationSchemesAsync();
         if (!schemes.Any(scheme => scheme.Name == provider))
@@ -196,14 +196,14 @@ public class AccountController : Controller
             return RedirectToAction("Login");
         }
 
-        var redirectUrl = Url.Action("ExternalLoginCallback", "Account");
+        var redirectUrl = Url.Action("ExternalLoginCallback", "Account", Url.IsLocalUrl(returnUrl) ? new { returnUrl } : null);
         var properties = _signInManager.ConfigureExternalAuthenticationProperties(provider, redirectUrl);
         return Challenge(properties, provider);
     }
 
     /// <summary>Signs in the user the external provider returned: the one already linked, else the account with that email, else a new one.</summary>
     [AllowAnonymous]
-    public async Task<IActionResult> ExternalLoginCallback(string? remoteError = null)
+    public async Task<IActionResult> ExternalLoginCallback(string? remoteError = null, string? returnUrl = null)
     {
         var info = remoteError == null ? await _signInManager.GetExternalLoginInfoAsync() : null;
         if (info == null)
@@ -214,7 +214,7 @@ public class AccountController : Controller
         var signIn = await _signInManager.ExternalLoginSignInAsync(info.LoginProvider, info.ProviderKey, isPersistent: false, bypassTwoFactor: true);
         if (signIn.Succeeded)
         {
-            return RedirectToAction("Index", "Home");
+            return RedirectAfterSignIn(returnUrl);
         }
 
         var email = info.Principal.FindFirstValue(ClaimTypes.Email);
@@ -257,8 +257,12 @@ public class AccountController : Controller
 
         await _signInManager.SignInAsync(user, isPersistent: false, info.LoginProvider);
         await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
-        return RedirectToAction("Index", "Home");
+        return RedirectAfterSignIn(returnUrl);
     }
+
+    /// <summary>Goes back to the page of this site that asked for the sign-in, such as an OAuth authorization in progress; otherwise home.</summary>
+    private IActionResult RedirectAfterSignIn(string? returnUrl) =>
+        Url.IsLocalUrl(returnUrl) ? LocalRedirect(returnUrl) : RedirectToAction("Index", "Home");
 
     private async Task<IActionResult> ExternalLoginFailedAsync(params string[] messages)
     {

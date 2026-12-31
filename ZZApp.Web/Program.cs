@@ -7,6 +7,8 @@ using ZZApp.Infrastructure;
 using ZZApp.Infrastructure.Identity;
 using ZZApp.Infrastructure.Persistence;
 using ZZApp.Web.Configuration;
+using ZZApp.Web.Mcp;
+using ZZApp.Web.OAuth;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -53,6 +55,13 @@ if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(goo
     });
 }
 
+// OAuth server for external clients (ChatGPT and other MCP connectors) and the MCP endpoint they call.
+builder.Services.AddOAuthServer(builder.Configuration);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options => options.Stateless = true)
+    .WithTools<MovementTools>();
+
 var app = builder.Build();
 // Add services to the container.
 
@@ -79,6 +88,9 @@ app.UseRouting();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
+
+app.MapMcp(OAuthServer.McpPath).RequireAuthorization(OAuthServer.McpPolicy);
 
 app.MapControllerRoute(
     name: "default",

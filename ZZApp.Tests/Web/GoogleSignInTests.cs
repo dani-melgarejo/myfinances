@@ -207,6 +207,28 @@ public class GoogleSignInTests : IDisposable
         Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/")).StatusCode);
     }
 
+    [Theory]
+    [InlineData("/connect/authorize?client_id=abc&state=1", "/connect/authorize?client_id=abc&state=1")]
+    [InlineData("https://evil.example.com/", "/")]
+    public async Task Google_sign_in_returns_to_the_page_of_this_site_that_asked_for_it(string returnUrl, string expected)
+    {
+        var client = Client(_factory);
+        var loginPage = await client.GetStringAsync("/Account/Login?ReturnUrl=" + Uri.EscapeDataString(returnUrl));
+        Assert.Contains($"name=\"returnUrl\" value=\"{WebUtility.HtmlEncode(returnUrl)}\"", loginPage);
+
+        var challenge = await client.PostAsync("/Account/ExternalLogin", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["provider"] = "Google",
+            ["returnUrl"] = returnUrl,
+            ["__RequestVerificationToken"] = await AntiforgeryTokenAsync(client)
+        }));
+        var callback = await client.GetAsync(challenge.Headers.Location);
+
+        Assert.Equal(HttpStatusCode.Redirect, callback.StatusCode);
+        Assert.Equal(expected, callback.Headers.Location?.OriginalString);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/")).StatusCode);
+    }
+
     [Fact]
     public async Task Cancelling_at_google_returns_to_login_with_a_message()
     {

@@ -59,4 +59,11 @@ public static class DependencyInjection
     /// <summary>Stores Identity users and roles in the application database.</summary>
     public static IdentityBuilder AddInfrastructureStores(this IdentityBuilder identity) =>
         identity.AddEntityFrameworkStores<ApplicationDbContext>();
+
+    /// <summary>Stores OAuth clients, authorizations and tokens in the application database.</summary>
+    public static OpenIddictCoreBuilder AddInfrastructureStores(this OpenIddictCoreBuilder core)
+    {
+        core.UseEntityFrameworkCore().UseDbContext<ApplicationDbContext>();
+        return core;
+    }
 }
