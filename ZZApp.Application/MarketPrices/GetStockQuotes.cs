@@ -28,10 +28,6 @@ public sealed class GetStockQuotes(IMarketPriceProvider provider, ILogger<GetSto
                 };
             }
 
-            logger.LogInformation(
-                "Obteniendo cotizaciones para {Ticker} desde {Desde:yyyy-MM-dd} hasta {Hasta:yyyy-MM-dd}",
-                ticker, fechaDesde, fechaHasta);
-
             var prices = await provider.GetDailyPricesAsync(ticker.ToUpper(), fechaDesde, ct);
 
             var quotes = prices
@@ -47,8 +43,6 @@ public sealed class GetStockQuotes(IMarketPriceProvider provider, ILogger<GetSto
                     Volume = p.Volume
                 })
                 .ToList();
-
-            logger.LogInformation("✅ Obtenidas {Count} cotizaciones para {Ticker}", quotes.Count, ticker);
 
             return new StockQuoteResponseViewModel
             {

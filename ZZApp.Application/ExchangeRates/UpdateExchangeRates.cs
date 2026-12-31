@@ -58,11 +58,6 @@ public sealed class UpdateExchangeRates(
 
             response.Success = response.TotalRatesProcessed > 0;
 
-            logger.LogInformation(
-                "Exchange rate update completed. Processed: {Processed}, New: {New}, Updated: {Updated}, Skipped: {Skipped}, Errors: {Errors}",
-                response.TotalRatesProcessed, response.NewRatesAdded, response.RatesUpdated,
-                response.RatesSkipped, response.ErrorMessages.Count);
-
             return response;
         }
         catch (Exception ex)
@@ -121,8 +116,6 @@ public sealed class UpdateExchangeRates(
         else
             response.NewRatesAdded++;
         response.TotalRatesProcessed++;
-
-        logger.LogDebug("Updated exchange rate: USD to {Currency} = {Rate}", toCurrencyCode, rate);
     }
 
     private static void Skip(ExchangeRateUpdateResponse response, string reason)

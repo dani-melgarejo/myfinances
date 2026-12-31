@@ -9,14 +9,7 @@ public sealed class SyncPossessionCurrencies(IPossessionRepository possessions, 
     {
         try
         {
-            logger.LogInformation("Updating currency information for all possessions");
-
-            var changed = await possessions.SyncCurrencyWithAssetsAsync(ct);
-
-            if (changed > 0)
-                logger.LogInformation("✅ Updated currency for {Count} possessions", changed);
-            else
-                logger.LogInformation("No possessions needed currency update");
+            await possessions.SyncCurrencyWithAssetsAsync(ct);
         }
         catch (Exception ex)
         {
