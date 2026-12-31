@@ -338,6 +338,37 @@ public class GoogleSignInTests : IDisposable
         Assert.DoesNotContain("Continue with Google", html);
     }
 
+    [Theory]
+    [InlineData("/Account/Login", false)]
+    [InlineData("/Account/Register", false)]
+    [InlineData("/Account/Login", true)]
+    [InlineData("/Account/Register", true)]
+    public async Task Google_is_the_only_sign_in_button_ever_offered(string page, bool withGoogle)
+    {
+        using var app = App(withFakeGoogle: withGoogle);
+
+        var html = await Client(app).GetStringAsync(page);
+
+        Assert.Equal(withGoogle ? 1 : 0, Regex.Matches(html, "name=\"provider\"").Count);
+        Assert.DoesNotContain("Continue with Mcp", html, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public async Task The_mcp_scheme_cannot_be_used_to_sign_in()
+    {
+        var client = Client(_factory);
+        var form = new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["provider"] = ModelContextProtocol.AspNetCore.Authentication.McpAuthenticationDefaults.AuthenticationScheme,
+            ["__RequestVerificationToken"] = await AntiforgeryTokenAsync(client)
+        });
+
+        var response = await client.PostAsync("/Account/ExternalLogin", form);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        Assert.Equal("/Account/Login", response.Headers.Location?.OriginalString);
+    }
+
     [Fact]
     public async Task Without_credentials_the_external_login_post_goes_back_to_login()
     {
