@@ -93,7 +93,8 @@ public static class OAuthServer
 
         // The MCP scheme reads the token through OpenIddict and answers a missing or bad one with the
         // challenge MCP clients expect: a 401 that points to the protected resource metadata.
-        services.AddAuthentication().AddMcp(options =>
+        // It gets no display name: the login page offers every scheme that has one as a sign-in button.
+        services.AddAuthentication().AddMcp(McpAuthenticationDefaults.AuthenticationScheme, displayName: null!, options =>
         {
             options.ForwardAuthenticate = OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme;
             options.Events.OnResourceMetadataRequest = context =>
