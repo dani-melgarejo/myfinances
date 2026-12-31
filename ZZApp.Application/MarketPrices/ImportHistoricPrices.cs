@@ -26,10 +26,6 @@ public sealed class ImportHistoricPrices(
             var now = clock.UtcNow;
             var effectiveDateTo = dateTo ?? marketHours.EffectiveDataDateAt(now);
 
-            logger.LogInformation(
-                "Estado del mercado: {Estado}. Fecha efectiva para datos: {Fecha:yyyy-MM-dd}",
-                marketHours.IsOpenAt(now) ? "ABIERTO" : "CERRADO", effectiveDateTo);
-
             IReadOnlyList<DailyPrice> prices;
             try
             {
@@ -41,10 +37,6 @@ public sealed class ImportHistoricPrices(
                 return;
             }
 
-            logger.LogInformation(
-                "Obteniendo datos históricos para {Ticker} desde {Desde:yyyy-MM-dd} hasta {Hasta:yyyy-MM-dd}",
-                asset.Ticker, dateFrom, effectiveDateTo);
-
             var knownDates = new HashSet<DateTime>(await marketData.GetExistingDatesAsync(assetId, ct));
             var missing = new List<MarketData>();
 
@@ -55,14 +47,7 @@ public sealed class ImportHistoricPrices(
             }
 
             if (missing.Count > 0)
-            {
                 await marketData.AddRangeAsync(missing, ct);
-                logger.LogInformation("✅ {Count} registros guardados para {Ticker}", missing.Count, asset.Ticker);
-            }
-            else
-            {
-                logger.LogInformation("No hay nuevos datos para {Ticker}", asset.Ticker);
-            }
         }
         catch (Exception ex)
         {

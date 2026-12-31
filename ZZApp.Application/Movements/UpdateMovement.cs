@@ -29,8 +29,6 @@ public sealed class UpdateMovement(
 
             await movements.UpdateAsync(movement, ct);
             await rebuildPossessions.ExecuteAsync(movement.AssetId, movement.UserId!, ct);
-
-            logger.LogInformation("Movimiento actualizado: ID {Id}, Asset {Ticker}", model.Id, model.Ticker);
             return true;
         }
         catch (Exception ex) when (ex is not DomainException)

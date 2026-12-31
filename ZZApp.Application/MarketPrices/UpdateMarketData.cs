@@ -15,9 +15,6 @@ public sealed class UpdateMarketData(IMarketDataRepository marketData, ILogger<U
 
             item.ChangeClose(model.Close);
             await marketData.UpdateAsync(item, ct);
-
-            logger.LogInformation(
-                "MarketData actualizado: ID {Id}, Asset {Ticker}, Fecha {Date:yyyy-MM-dd}", model.Id, model.Ticker, model.Date);
             return true;
         }
         catch (Exception ex)

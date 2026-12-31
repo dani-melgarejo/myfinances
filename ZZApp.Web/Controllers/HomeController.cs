@@ -5,10 +5,8 @@ using Microsoft.AspNetCore.Authorization;
 
 namespace ZZApp.Web.Controllers;
 
-public class HomeController(ILogger<HomeController> logger) : Controller
+public class HomeController : Controller
 {
-    private readonly ILogger<HomeController> _logger = logger;
-
     [Authorize]
     public IActionResult Index()
     {

@@ -20,8 +20,6 @@ public sealed class CreateMarketData(IMarketDataRepository marketData, ILogger<C
             var item = MarketData.Create(model.AssetId, model.Date, model.Close);
             await marketData.AddAsync(item, ct);
 
-            logger.LogInformation("MarketData creado: Asset {Ticker}, Fecha {Date:yyyy-MM-dd}", model.Ticker, model.Date);
-
             var stored = await marketData.GetByIdAsync(item.Id, ct);
             return stored!.ToViewModel();
         }

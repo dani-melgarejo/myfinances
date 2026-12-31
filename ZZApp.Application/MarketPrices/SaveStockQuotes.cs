@@ -22,8 +22,6 @@ public sealed class SaveStockQuotes(
             {
                 asset = Asset.Create(ticker, null);
                 await assets.AddAsync(asset, ct);
-
-                logger.LogInformation("Creado nuevo asset: {Ticker}", asset.Ticker);
             }
 
             var knownDates = new HashSet<DateTime>(await marketData.GetExistingDatesAsync(asset.Id, ct));
@@ -36,15 +34,7 @@ public sealed class SaveStockQuotes(
             }
 
             if (missing.Count > 0)
-            {
                 await marketData.AddRangeAsync(missing, ct);
-                logger.LogInformation(
-                    "✅ {Count} cotizaciones guardadas en base de datos para {Ticker}", missing.Count, ticker);
-            }
-            else
-            {
-                logger.LogInformation("No hay nuevas cotizaciones para guardar para {Ticker}", ticker);
-            }
 
             return true;
         }

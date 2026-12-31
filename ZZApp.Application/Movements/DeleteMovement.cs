@@ -14,8 +14,6 @@ public sealed class DeleteMovement(IMovementRepository movements, ILogger<Delete
                 return false;
 
             await movements.DeleteAsync(movement, ct);
-
-            logger.LogInformation("Movimiento eliminado: ID {Id}", id);
             return true;
         }
         catch (Exception ex)
