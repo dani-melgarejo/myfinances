@@ -25,9 +25,4 @@ public class Asset
         Ticker = ticker.ToUpper();
         CurrencyId = currencyId;
     }
-
-    public override string ToString()
-    {
-        return $"Asset(Id={Id}, Ticker=\"{Ticker}\", CurrencyId={CurrencyId})";
-    }
 }

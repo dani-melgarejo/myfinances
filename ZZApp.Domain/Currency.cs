@@ -27,9 +27,4 @@ public class Currency
     // Exchange rate navigation properties
     public virtual ICollection<CurrencyExchangeRate> FromExchangeRates { get; set; } = new List<CurrencyExchangeRate>();
     public virtual ICollection<CurrencyExchangeRate> ToExchangeRates { get; set; } = new List<CurrencyExchangeRate>();
-
-    public override string ToString()
-    {
-        return $"Currency(Id={Id}, Code=\"{Code}\", Name=\"{Name}\", Symbol=\"{Symbol}\", IsDefault={IsDefault})";
-    }
 }

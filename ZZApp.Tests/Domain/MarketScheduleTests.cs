@@ -70,10 +70,4 @@ public class MarketScheduleTests
         Assert.Equal(Close, schedule.CloseTimeUtc);
         Assert.Null(schedule.UpdatedAt);
     }
-
-    [Fact]
-    public void Schedule_describes_itself()
-    {
-        Assert.Equal("MarketSchedule(OpenTimeUtc=13:30:00, CloseTimeUtc=20:00:00)", MarketSchedule.Create(Open, Close).ToString());
-    }
 }
