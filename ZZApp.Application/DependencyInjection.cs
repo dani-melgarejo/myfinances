@@ -19,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<UpdateAsset>();
         services.AddScoped<DeleteAsset>();
         services.AddScoped<GetAsset>();
+        services.AddScoped<GetAssetByTicker>();
         services.AddScoped<GetAssetsPage>();
         services.AddScoped<SearchAssets>();
 

@@ -14,8 +14,6 @@ public sealed class DeleteMarketData(IMarketDataRepository marketData, ILogger<D
                 return false;
 
             await marketData.DeleteAsync(item, ct);
-
-            logger.LogInformation("MarketData eliminado: ID {Id}", id);
             return true;
         }
         catch (Exception ex)

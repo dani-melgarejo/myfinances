@@ -18,19 +18,11 @@ public sealed class RebuildPossessionsForAsset(
     {
         try
         {
-            logger.LogInformation("Actualizando posesiones para asset {AssetId}", assetId);
-
             var asset = await assets.GetByIdAsync(assetId, ct);
             if (asset == null)
-            {
-                logger.LogWarning("Asset {AssetId} not found", assetId);
                 return;
-            }
 
             var prices = await marketData.GetForAssetAsync(assetId, null, null, ct);
-            if (prices.Count == 0)
-                logger.LogWarning("No hay datos de mercado para asset {AssetId}", assetId);
-
             var userMovements = await movements.GetForAssetAsync(assetId, userId, ct);
 
             var snapshots = PossessionCalculator.Calculate(
@@ -41,10 +33,6 @@ public sealed class RebuildPossessionsForAsset(
                 .ToList();
 
             await possessions.ReplaceForAssetAsync(assetId, userId, rebuilt, ct);
-
-            logger.LogInformation(
-                "✅ {Count} posesiones creadas para asset {AssetId} con moneda {Moneda}",
-                rebuilt.Count, assetId, asset.Currency?.Code ?? "USD");
         }
         catch (Exception ex)
         {

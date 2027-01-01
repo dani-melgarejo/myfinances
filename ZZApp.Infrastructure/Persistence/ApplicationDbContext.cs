@@ -1,4 +1,4 @@
-﻿namespace ZZApp.Infrastructure.Persistence;
+namespace ZZApp.Infrastructure.Persistence;
 
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -19,6 +19,7 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ApplicationDbContext).Assembly);
+        modelBuilder.UseOpenIddict();
 
         base.OnModelCreating(modelBuilder);
     }
