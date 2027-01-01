@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Infrastructure;
+using Microsoft.EntityFrameworkCore.Migrations;
 using ZZApp.Infrastructure.Identity;
 using ZZApp.Infrastructure.Persistence;
 
@@ -33,6 +35,92 @@ public class MigrationTests
             Assert.Equal(Roles.Admin, (await db.Roles.SingleAsync()).Name);
             Assert.Equal(20, await db.Currencies.CountAsync());
             Assert.Empty(await db.Database.GetPendingMigrationsAsync());
+        }
+        finally
+        {
+            await db.Database.EnsureDeletedAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Turning_the_user_ids_into_guids_keeps_every_user_with_their_roles_logins_and_data()
+    {
+        const string userId = "3f2b8c1e-9d4a-4f6b-8a2e-5c7d1e0f9a3b";
+        const string adminRoleId = "7d3c1f0a-5b0e-4c57-9a52-2f6f0b8f4a11";
+        using var db = Context($"ZZApp_Tests_{Guid.NewGuid():N}");
+        try
+        {
+            var migrator = db.GetService<IMigrator>();
+            await migrator.MigrateAsync("AddMarketScheduleAndAdminRole");
+            await db.Database.ExecuteSqlRawAsync($"""
+                INSERT INTO AspNetUsers (Id, Name, UserName, EmailConfirmed, PhoneNumberConfirmed, TwoFactorEnabled, LockoutEnabled, AccessFailedCount)
+                VALUES ('{userId}', 'Ana', 'ana', 0, 0, 0, 0, 0);
+                INSERT INTO AspNetUserRoles (UserId, RoleId) VALUES ('{userId}', '{adminRoleId}');
+                INSERT INTO AspNetUserLogins (LoginProvider, ProviderKey, UserId) VALUES ('Google', 'sub-1', '{userId}');
+                INSERT INTO AspNetUserClaims (UserId, ClaimType, ClaimValue) VALUES ('{userId}', 'kind', 'tester');
+                INSERT INTO AspNetUserTokens (UserId, LoginProvider, Name, Value) VALUES ('{userId}', 'Google', 'access', 'token');
+                INSERT INTO AspNetRoleClaims (RoleId, ClaimType, ClaimValue) VALUES ('{adminRoleId}', 'can', 'everything');
+                INSERT INTO assets (Ticker, currency_id) VALUES ('AAA', NULL);
+                INSERT INTO movements (asset_id, Operation, Date, Quantity, Price, Type, currency_id, UserId)
+                VALUES (SCOPE_IDENTITY(), 0, '2025-01-02', 1, 10, 0, NULL, '{userId}'), ((SELECT MAX(Id) FROM assets), 0, '2025-01-03', 2, 10, 0, NULL, NULL);
+                INSERT INTO possessions (Date, asset_id, Quantity, totalprice, Worth, currency_id, UserId)
+                VALUES ('2025-01-02', (SELECT MAX(Id) FROM assets), 1, 10, 10, NULL, '{userId}');
+                """);
+
+            await migrator.MigrateAsync();
+
+            var id = new Guid(userId);
+            var roleId = new Guid(adminRoleId);
+            Assert.Equal((id, "ana"), await db.Users.Select(u => new ValueTuple<Guid, string?>(u.Id, u.UserName)).SingleAsync());
+            Assert.Equal((roleId, Roles.Admin), await db.Roles.Select(r => new ValueTuple<Guid, string?>(r.Id, r.Name)).SingleAsync());
+            Assert.Equal((id, roleId), await db.UserRoles.Select(r => new ValueTuple<Guid, Guid>(r.UserId, r.RoleId)).SingleAsync());
+            Assert.Equal(id, (await db.UserLogins.SingleAsync()).UserId);
+            Assert.Equal(id, (await db.UserClaims.SingleAsync()).UserId);
+            Assert.Equal(id, (await db.UserTokens.SingleAsync()).UserId);
+            Assert.Equal(roleId, (await db.RoleClaims.SingleAsync()).RoleId);
+            Assert.Equal([id, null], await db.Movements.OrderBy(m => m.Date).Select(m => m.UserId).ToListAsync());
+            Assert.Equal(id, (await db.Possessions.SingleAsync()).UserId);
+            var types = await db.Database.SqlQueryRaw<string>("""
+                SELECT DISTINCT DATA_TYPE AS Value FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE COLUMN_NAME IN ('UserId', 'RoleId') OR (COLUMN_NAME = 'Id' AND TABLE_NAME IN ('AspNetUsers', 'AspNetRoles'))
+                """).ToListAsync();
+            Assert.Equal(["uniqueidentifier"], types);
+            await Assert.ThrowsAsync<DbUpdateException>(async () =>
+            {
+                db.UserLogins.Add(new Microsoft.AspNetCore.Identity.IdentityUserLogin<Guid> { LoginProvider = "X", ProviderKey = "k", UserId = Guid.NewGuid() });
+                await db.SaveChangesAsync();
+            });
+        }
+        finally
+        {
+            await db.Database.EnsureDeletedAsync();
+        }
+    }
+
+    [Fact]
+    public async Task Undoing_the_guid_user_ids_gives_back_the_text_ids_in_lower_case()
+    {
+        const string userId = "3f2b8c1e-9d4a-4f6b-8a2e-5c7d1e0f9a3b";
+        using var db = Context($"ZZApp_Tests_{Guid.NewGuid():N}");
+        try
+        {
+            var migrator = db.GetService<IMigrator>();
+            await migrator.MigrateAsync();
+            await db.Database.ExecuteSqlRawAsync($"""
+                INSERT INTO AspNetUsers (Id, Name, UserName, EmailConfirmed, PhoneNumberConfirmed, TwoFactorEnabled, LockoutEnabled, AccessFailedCount)
+                VALUES ('{userId}', 'Ana', 'ana', 0, 0, 0, 0, 0);
+                INSERT INTO AspNetUserRoles (UserId, RoleId) SELECT '{userId}', Id FROM AspNetRoles;
+                """);
+
+            await migrator.MigrateAsync("AddMarketScheduleAndAdminRole");
+
+            Assert.Equal([userId], await db.Database.SqlQueryRaw<string>("SELECT Id AS Value FROM AspNetUsers").ToListAsync());
+            Assert.Equal(
+                [userId + "|7d3c1f0a-5b0e-4c57-9a52-2f6f0b8f4a11"],
+                await db.Database.SqlQueryRaw<string>("SELECT UserId + '|' + RoleId AS Value FROM AspNetUserRoles").ToListAsync());
+            Assert.Equal(
+                ["nvarchar"],
+                await db.Database.SqlQueryRaw<string>("SELECT DISTINCT DATA_TYPE AS Value FROM INFORMATION_SCHEMA.COLUMNS WHERE COLUMN_NAME IN ('UserId', 'RoleId')").ToListAsync());
         }
         finally
         {

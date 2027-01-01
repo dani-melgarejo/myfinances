@@ -143,7 +143,7 @@ public class OAuthMcpTests : IDisposable
     private static string Text(CallToolResult result) =>
         string.Join("\n", result.Content.OfType<TextContentBlock>().Select(block => block.Text));
 
-    private async Task<string> UserIdAsync(string userName)
+    private async Task<Guid> UserIdAsync(string userName)
     {
         using var db = _fixture.CreateContext();
         return (await db.Users.SingleAsync(user => user.UserName == userName)).Id;

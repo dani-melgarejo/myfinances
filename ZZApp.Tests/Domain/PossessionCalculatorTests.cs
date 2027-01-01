@@ -8,10 +8,10 @@ public class PossessionCalculatorTests
     private static DateTime Day(int day) => new(2025, 1, day);
 
     private static Movement Buy(int day, decimal quantity, decimal price) =>
-        Movement.Create(1, MovementOperation.Buy, Day(day), quantity, price, MovementType.Stock, null, "u1");
+        Movement.Create(1, MovementOperation.Buy, Day(day), quantity, price, MovementType.Stock, null, PortfolioSeed.UserId);
 
     private static Movement Sell(int day, decimal quantity, decimal price) =>
-        Movement.Create(1, MovementOperation.Sell, Day(day), quantity, price, MovementType.Stock, null, "u1");
+        Movement.Create(1, MovementOperation.Sell, Day(day), quantity, price, MovementType.Stock, null, PortfolioSeed.UserId);
 
     [Fact]
     public void Matches_the_characterized_figures_for_AAA()
@@ -75,14 +75,25 @@ public class PossessionCalculatorTests
     public void Worth_counts_every_movement_of_the_calendar_day()
     {
         var morningBuy = Movement.Create(
-            1, MovementOperation.Buy, Day(3).AddHours(10), 1m, 10m, MovementType.Stock, null, "u1");
+            1, MovementOperation.Buy, Day(3).AddHours(10), 1m, 10m, MovementType.Stock, null, PortfolioSeed.UserId);
         var afternoonSell = Movement.Create(
-            1, MovementOperation.Sell, Day(3).AddHours(15), 1m, 12m, MovementType.Stock, null, "u1");
+            1, MovementOperation.Sell, Day(3).AddHours(15), 1m, 12m, MovementType.Stock, null, PortfolioSeed.UserId);
 
         var snapshots = PossessionCalculator.Calculate(
             [Buy(2, 10m, 10m), morningBuy, afternoonSell], [(Day(2), 10m), (Day(3), 10m)]);
 
         Assert.Equal(2m, snapshots[1].Worth);
+    }
+
+    [Fact]
+    public void Movement_with_time_of_day_is_held_from_its_own_day()
+    {
+        // Rows loaded before movements.Date became a date column can still carry a time.
+        var afternoonBuy = TestMovements.Loaded(1, 0, Day(3).AddHours(15), 2m, 10m);
+
+        var snapshots = PossessionCalculator.Calculate([afternoonBuy], [(Day(2), 10m), (Day(3), 11m)]);
+
+        Assert.Equal(new PossessionSnapshot(Day(3), 2m, 22m, 2m), snapshots[1]);
     }
 
     [Fact]

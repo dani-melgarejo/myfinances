@@ -47,7 +47,7 @@ public class AuthorizationController(
 
         object? authorization = null;
         await foreach (var existing in authorizations.FindAsync(
-            subject: user.Id, client: applicationId, status: Statuses.Valid, type: AuthorizationTypes.Permanent, scopes: scopes))
+            subject: user.Id.ToString(), client: applicationId, status: Statuses.Valid, type: AuthorizationTypes.Permanent, scopes: scopes))
         {
             authorization = existing;
             break;
@@ -73,14 +73,14 @@ public class AuthorizationController(
 
             authorization = await authorizations.CreateAsync(
                 identity: new ClaimsIdentity(),
-                subject: user.Id,
+                subject: user.Id.ToString(),
                 client: applicationId!,
                 type: AuthorizationTypes.Permanent,
                 scopes: scopes);
         }
 
         var identity = new ClaimsIdentity(TokenValidationParameters.DefaultAuthenticationType, Claims.Name, Claims.Role);
-        identity.SetClaim(Claims.Subject, user.Id)
+        identity.SetClaim(Claims.Subject, user.Id.ToString())
             .SetClaim(Claims.Name, user.UserName)
             .SetScopes(scopes)
             .SetAuthorizationId(await authorizations.GetIdAsync(authorization))

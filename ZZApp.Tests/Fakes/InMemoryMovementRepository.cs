@@ -30,11 +30,11 @@ public sealed class InMemoryMovementRepository : IMovementRepository
         });
     }
 
-    public Task<IReadOnlyList<Movement>> GetForAssetAsync(int assetId, string userId, CancellationToken ct) =>
+    public Task<IReadOnlyList<Movement>> GetForAssetAsync(int assetId, Guid userId, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<Movement>>(
             Items.Where(m => m.AssetId == assetId && m.UserId == userId).OrderBy(m => m.Date).ToList());
 
-    public Task<IReadOnlyList<int>> GetAssetIdsForUserAsync(string userId, CancellationToken ct) =>
+    public Task<IReadOnlyList<int>> GetAssetIdsForUserAsync(Guid userId, CancellationToken ct) =>
         Task.FromResult<IReadOnlyList<int>>(
             Items.Where(m => m.UserId == userId).Select(m => m.AssetId).Distinct().ToList());
 

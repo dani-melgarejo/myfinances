@@ -68,12 +68,6 @@
                                     <span class="nav-text">Ver Movimientos</span>
                                 </a>
                             </li>
-                            <li class="sidebar-nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Historic" ? "active" : "")">
-                                <a asp-controller="Historic" asp-action="Index" class="sidebar-nav-link">
-                                    <i class="fas fa-history"></i>
-                                    <span class="nav-text">Ver Histórico</span>
-                                </a>
-                            </li>
                             <li class="sidebar-nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Asset" ? "active" : "")">
                                 <a asp-controller="Asset" asp-action="Index" class="sidebar-nav-link">
                                     <i class="fas fa-coins"></i>
@@ -128,12 +122,6 @@
                                 <a href="#" class="sidebar-nav-link" id="menu-update-rates">
                                     <i class="fas fa-exchange-alt"></i>
                                     <span class="nav-text">Actualizar Cotizaciones</span>
-                                </a>
-                            </li>
-                            <li class="sidebar-nav-item @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Possession" ? "active" : "")">
-                                <a href="#" class="sidebar-nav-link" id="menu-update-possessions">
-                                    <i class="fas fa-sync"></i>
-                                    <span class="nav-text">Actualizar Posesiones</span>
                                 </a>
                             </li>
                             @if (User.IsInRole(ZZApp.Infrastructure.Identity.Roles.Admin))
@@ -319,70 +307,55 @@
                 updateExchangeRates();
             });
 
-            $('#menu-update-possessions').click(function(e) {
-                e.preventDefault();
-                updatePossessions();
-            });
-
             // Update timestamp
             updateLastUpdateTime();
             setInterval(updateLastUpdateTime, 60000);
         });
 
         function completeHistoric() {
-            showAlert('info', 'Completando datos históricos...', 'fas fa-spinner fa-spin');
+            const loading = showMenuAlert('info', 'Completando datos históricos...', 'fas fa-spinner fa-spin');
 
-            $.post('@Url.Action("CompleteAllAssets", "Historic")')
+            $.post('@Url.Action("CompleteAllAssets", "Tools")')
                 .done(function(response) {
                     if (response.message) {
-                        showAlert('success', response.message, 'fas fa-check');
+                        showMenuAlert('success', response.message, 'fas fa-check');
                     } else if (response.error) {
-                        showAlert('danger', response.error, 'fas fa-exclamation-triangle');
+                        showMenuAlert('danger', response.error, 'fas fa-exclamation-triangle');
                     }
                 })
                 .fail(function() {
-                    showAlert('danger', 'Error al completar histórico', 'fas fa-exclamation-triangle');
+                    showMenuAlert('danger', 'Error al completar histórico', 'fas fa-exclamation-triangle');
+                })
+                .always(function() {
+                    closeMenuAlert(loading);
                 });
         }
 
         function updateExchangeRates() {
-            showAlert('info', 'Actualizando cotizaciones de monedas...', 'fas fa-spinner fa-spin');
+            const loading = showMenuAlert('info', 'Actualizando cotizaciones de monedas...', 'fas fa-spinner fa-spin');
 
-            $.post('@Url.Action("UpdateExchangeRates", "Historic")')
+            $.post('@Url.Action("UpdateExchangeRates", "Tools")')
                 .done(function(response) {
                     if (response.message) {
                         let message = response.message;
                         if (response.details) {
                             message += ` (${response.details.totalProcessed} procesadas)`;
                         }
-                        showAlert('success', message, 'fas fa-check');
+                        showMenuAlert('success', message, 'fas fa-check');
                     } else if (response.error) {
-                        showAlert('danger', response.error, 'fas fa-exclamation-triangle');
+                        showMenuAlert('danger', response.error, 'fas fa-exclamation-triangle');
                     }
                 })
                 .fail(function() {
-                    showAlert('danger', 'Error al actualizar cotizaciones de monedas', 'fas fa-exclamation-triangle');
-                });
-        }
-
-        function updatePossessions() {
-            showAlert('info', 'Actualizando posesiones...', 'fas fa-spinner fa-spin');
-
-            $.post('@Url.Action("UpdateAll", "Possession")')
-                .done(function(response) {
-                    if (response.message) {
-                        showAlert('success', response.message, 'fas fa-check');
-                    } else if (response.error) {
-                        showAlert('danger', response.error, 'fas fa-exclamation-triangle');
-                    }
+                    showMenuAlert('danger', 'Error al actualizar cotizaciones de monedas', 'fas fa-exclamation-triangle');
                 })
-                .fail(function() {
-                    showAlert('danger', 'Error al actualizar posesiones', 'fas fa-exclamation-triangle');
+                .always(function() {
+                    closeMenuAlert(loading);
                 });
         }
 
-        function showAlert(type, message, icon = '') {
-            const alertId = 'alert-' + Date.now();
+        function showMenuAlert(type, message, icon = '') {
+            const alertId = 'alert-' + Date.now() + '-' + Math.floor(Math.random() * 100000);
             const iconHtml = icon ? `<i class="${icon} me-2"></i>` : '';
 
             const alertHtml = `
@@ -400,6 +373,12 @@
                     $(`#${alertId}`).alert('close');
                 }, 5000);
             }
+
+            return alertId;
+        }
+
+        function closeMenuAlert(alertId) {
+            $(`#${alertId}`).remove();
         }
 
         function updateLastUpdateTime() {

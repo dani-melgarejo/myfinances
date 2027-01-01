@@ -13,11 +13,12 @@ public class MovementConfiguration : IEntityTypeConfiguration<Movement>
         builder.HasKey(m => m.Id);
         builder.Property(m => m.Id).ValueGeneratedOnAdd();
         builder.Property(m => m.AssetId).HasColumnName("asset_id");
-        builder.Property(m => m.Operation).HasConversion<int>();
+        builder.Property(m => m.Operation).HasConversion<byte>();
+        builder.Property(m => m.Date).HasColumnType("date");
         builder.Property(m => m.Quantity).HasColumnType("decimal(10,4)");
         builder.Property(m => m.Price).HasColumnType("decimal(10,3)");
-        builder.Property(m => m.Type).HasConversion<int>();
-        builder.Property(m => m.CurrencyId).HasColumnName("currency_id");
+        builder.Property(m => m.Type).HasConversion<byte>();
+        builder.Property(m => m.CurrencyId).HasColumnName("currency_id").HasConversion(CurrencyIdConversion.Converter);
 
         builder.HasOne(m => m.Asset)
             .WithMany()

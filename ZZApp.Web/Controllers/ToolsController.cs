@@ -8,9 +8,8 @@ using ZZApp.Infrastructure.Identity;
 
 namespace ZZApp.Web.Controllers;
 
-public class HistoricController(
+public class ToolsController(
     RefreshUserPortfolio refreshUserPortfolio,
-    SyncPossessionCurrencies syncPossessionCurrencies,
     UpdateExchangeRates updateExchangeRates,
     UserManager<ApplicationUser> userManager,
     GetMarketStatus getMarketStatus) : Controller
@@ -18,20 +17,6 @@ public class HistoricController(
     private const string TimeFormat = @"hh\:mm";
 
     private readonly UserManager<ApplicationUser> _userManager = userManager;
-
-    [HttpGet]
-    public async Task<IActionResult> Index(CancellationToken cancellationToken)
-    {
-        // Pasar información del mercado a la vista
-        var status = await getMarketStatus.ExecuteAsync(cancellationToken);
-        ViewBag.IsMarketOpen = status.IsOpen;
-        ViewBag.EffectiveDataDate = status.EffectiveDataDate;
-        ViewBag.MarketOpenTimeUtc = status.OpenTimeUtc.ToString(TimeFormat);
-        ViewBag.MarketCloseTimeUtc = status.CloseTimeUtc.ToString(TimeFormat);
-        ViewBag.CurrentTimeUtc = status.CurrentTimeUtc;
-        
-        return View();
-    }
 
     [HttpPost]
     public async Task<IActionResult> CompleteAllAssets(CancellationToken cancellationToken = default)
@@ -131,88 +116,6 @@ public class HistoricController(
         catch (Exception ex)
         {
             return BadRequest(new { error = $"Error actualizando cotizaciones: {ex.Message}" });
-        }
-    }
-
-    [HttpPost]
-    public async Task<IActionResult> UpdateSpecificExchangeRates([FromBody] List<string> currencyCodes)
-    {
-        try
-        {
-            if (currencyCodes == null || !currencyCodes.Any())
-            {
-                return BadRequest(new { error = "No se especificaron códigos de moneda" });
-            }
-
-            var result = await updateExchangeRates.ExecuteAsync(new ExchangeRateUpdateRequest
-            {
-                Source = "ExchangeRate-API",
-                OverwriteExisting = true,
-                SpecificCurrencies = currencyCodes
-            });
-
-            if (result.Success)
-            {
-                var message = $"Cotizaciones actualizadas para {string.Join(", ", currencyCodes)}. " +
-                             $"Procesadas: {result.TotalRatesProcessed}";
-
-                return Json(new 
-                { 
-                    message = message,
-                    details = new
-                    {
-                        requestedCurrencies = currencyCodes,
-                        processedCurrencies = result.ProcessedCurrencies,
-                        totalProcessed = result.TotalRatesProcessed,
-                        newRates = result.NewRatesAdded,
-                        updatedRates = result.RatesUpdated,
-                        skippedRates = result.RatesSkipped,
-                        errors = result.ErrorMessages
-                    }
-                });
-            }
-            else
-            {
-                return BadRequest(new { error = result.Error ?? "Error actualizando cotizaciones específicas" });
-            }
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { error = $"Error actualizando cotizaciones específicas: {ex.Message}" });
-        }
-    }
-
-    [HttpGet]
-    public async Task<IActionResult> GetExchangeRateStatus()
-    {
-        try
-        {
-            // This would require implementing a method to get the status
-            // For now, return a simple response
-            return Json(new 
-            { 
-                message = "Estado de cotizaciones disponible",
-                lastUpdate = DateTime.UtcNow,
-                apiStatus = "ExchangeRate-API disponible"
-            });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { error = ex.Message });
-        }
-    }
-
-    [HttpPost]
-    public async Task<IActionResult> UpdatePossessionsCurrency()
-    {
-        try
-        {
-            await syncPossessionCurrencies.ExecuteAsync();
-            return Json(new { message = "Información de moneda actualizada para todas las posesiones basándose en sus assets" });
-        }
-        catch (Exception ex)
-        {
-            return BadRequest(new { error = $"Error actualizando monedas de posesiones: {ex.Message}" });
         }
     }
 }

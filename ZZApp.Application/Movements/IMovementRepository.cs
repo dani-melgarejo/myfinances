@@ -14,10 +14,10 @@ public interface IMovementRepository
     Task<StockMovementPagedResult> GetPageAsync(StockMovementFilterViewModel filter, CancellationToken ct);
 
     /// <summary>Returns one user's movements for one asset, oldest first.</summary>
-    Task<IReadOnlyList<Movement>> GetForAssetAsync(int assetId, string userId, CancellationToken ct);
+    Task<IReadOnlyList<Movement>> GetForAssetAsync(int assetId, Guid userId, CancellationToken ct);
 
     /// <summary>Returns the id of every asset the user has movements for, each once.</summary>
-    Task<IReadOnlyList<int>> GetAssetIdsForUserAsync(string userId, CancellationToken ct);
+    Task<IReadOnlyList<int>> GetAssetIdsForUserAsync(Guid userId, CancellationToken ct);
 
     Task AddAsync(Movement movement, CancellationToken ct);
 

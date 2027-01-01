@@ -12,9 +12,9 @@ public class MarketDataConfiguration : IEntityTypeConfiguration<MarketData>
         builder.HasKey(md => md.Id);
         builder.Property(md => md.Id).ValueGeneratedOnAdd();
         builder.Property(md => md.AssetId).HasColumnName("asset_id");
-        builder.Property(md => md.Date).IsRequired();
+        builder.Property(md => md.Date).HasColumnType("date").IsRequired();
         builder.Property(md => md.Close).HasColumnType("decimal(10,2)").HasPrecision(10, 2).IsRequired();
-        builder.Property(md => md.CurrencyId).HasColumnName("currency_id");
+        builder.Property(md => md.CurrencyId).HasColumnName("currency_id").HasConversion(CurrencyIdConversion.Converter);
 
         builder.HasIndex(md => new { md.AssetId, md.Date }).IsUnique();
 

@@ -1,4 +1,5 @@
 using ZZApp.Domain;
+using ZZApp.Tests.Support;
 
 namespace ZZApp.Tests.Domain;
 
@@ -23,7 +24,7 @@ public class EntityDescriptionTests
     [Fact]
     public void Movement_describes_itself()
     {
-        var movement = Movement.Create(1, MovementOperation.Sell, Day, 4m, 10m, MovementType.Stock, 2, "u1");
+        var movement = Movement.Create(1, MovementOperation.Sell, Day, 4m, 10m, MovementType.Stock, 2, PortfolioSeed.UserId);
 
         Assert.Equal($"Movements(AssetId=1, Operation=Sell, Date={Day}, CurrencyId=2)", movement.ToString());
     }
@@ -31,7 +32,7 @@ public class EntityDescriptionTests
     [Fact]
     public void Possession_describes_itself()
     {
-        var possession = Possession.Create(Day, 1, 4m, 40m, 44m, null, "u1");
+        var possession = Possession.Create(Day, 1, 4m, 40m, 44m, null, PortfolioSeed.UserId);
 
         Assert.Equal(
             $"Possession(AssetId=1, Date={Day}, Quantity=4, TotalPrice=40, Worth=44, CurrencyId=)",

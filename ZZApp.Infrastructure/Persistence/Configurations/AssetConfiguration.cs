@@ -12,7 +12,7 @@ public class AssetConfiguration : IEntityTypeConfiguration<Asset>
         builder.HasKey(a => a.Id);
         builder.Property(a => a.Id).ValueGeneratedOnAdd();
         builder.Property(a => a.Ticker).HasColumnType("varchar(10)").IsRequired();
-        builder.Property(a => a.CurrencyId).HasColumnName("currency_id");
+        builder.Property(a => a.CurrencyId).HasColumnName("currency_id").HasConversion(CurrencyIdConversion.Converter);
 
         builder.HasOne(a => a.Currency)
             .WithMany(c => c.Assets)

@@ -56,7 +56,6 @@ public class AccessControlTests : IDisposable
         "/Asset", "/Asset/Grid", "/Asset/Search", "/Asset/GetCurrencies", "/Asset/Edit/1",
         "/Stocks", "/Stocks/GetCurrencies", "/Stocks/CreateOrEdit", "/Stocks/Edit/1", "/Stocks/GetDetails/1",
         "/MarketData", "/MarketData/GetByAsset?assetId=1", "/MarketData/Create", "/MarketData/Edit/1", "/MarketData/GetDetails/1",
-        "/Historic", "/Historic/GetExchangeRateStatus",
         "/Portfolio/Report", "/Portfolio/ChartReport", "/Portfolio/MonthlyReport", "/Portfolio/GetCurrencies",
         "/StockQuote"
     };
@@ -67,7 +66,7 @@ public class AccessControlTests : IDisposable
         "/Asset/Create", "/Asset/Edit", "/Asset/Delete/1",
         "/Stocks/GetData", "/Stocks/CreateOrEdit", "/Stocks/Edit", "/Stocks/Delete/1",
         "/MarketData/GetData", "/MarketData/Create", "/MarketData/Edit", "/MarketData/Delete/1",
-        "/Historic/CompleteAllAssets", "/Historic/UpdateExchangeRates", "/Historic/UpdateSpecificExchangeRates", "/Historic/UpdatePossessionsCurrency",
+        "/Tools/CompleteAllAssets", "/Tools/UpdateExchangeRates",
         "/Portfolio/GetReportData", "/Portfolio/GetMonthlyReportData", "/Portfolio/GetDailyReportData", "/Portfolio/GetChartComparisonData",
         "/StockQuote/GetQuotes", "/StockQuote/SaveQuotes"
     };

@@ -12,7 +12,8 @@ public static class PossessionCalculator
 
         foreach (var price in prices.OrderBy(p => p.Date))
         {
-            var quantity = movements.Where(m => m.Date <= price.Date).Sum(m => m.SignedQuantity);
+            // A movement counts from its calendar day on, whatever its time of day: the same rule NetInvestedOn uses.
+            var quantity = movements.Where(m => m.Date.Date <= price.Date.Date).Sum(m => m.SignedQuantity);
             var totalPrice = quantity * price.Close;
             var worth = previous is null ? 0m : totalPrice - previous.TotalPrice - NetInvestedOn(price.Date, movements);
 

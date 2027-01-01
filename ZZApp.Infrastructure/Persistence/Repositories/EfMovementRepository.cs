@@ -58,7 +58,7 @@ public sealed class EfMovementRepository(ApplicationDbContext context) : IMoveme
             query = query.Where(m => m.Type == type);
         }
 
-        if (!string.IsNullOrEmpty(filter.UserId))
+        if (filter.UserId.HasValue)
         {
             query = query.Where(m => m.UserId == filter.UserId);
         }
@@ -141,13 +141,13 @@ public sealed class EfMovementRepository(ApplicationDbContext context) : IMoveme
         };
     }
 
-    public async Task<IReadOnlyList<Movement>> GetForAssetAsync(int assetId, string userId, CancellationToken ct) =>
+    public async Task<IReadOnlyList<Movement>> GetForAssetAsync(int assetId, Guid userId, CancellationToken ct) =>
         await context.Movements
             .Where(m => m.AssetId == assetId && m.UserId == userId)
             .OrderBy(m => m.Date)
             .ToListAsync(ct);
 
-    public async Task<IReadOnlyList<int>> GetAssetIdsForUserAsync(string userId, CancellationToken ct) =>
+    public async Task<IReadOnlyList<int>> GetAssetIdsForUserAsync(Guid userId, CancellationToken ct) =>
         await context.Movements
             .Where(m => m.UserId == userId)
             .Select(m => m.AssetId)

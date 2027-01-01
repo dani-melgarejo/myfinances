@@ -22,10 +22,11 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
@@ -51,14 +52,14 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                     b.HasData(
                         new
                         {
-                            Id = "7d3c1f0a-5b0e-4c57-9a52-2f6f0b8f4a11",
+                            Id = new Guid("7d3c1f0a-5b0e-4c57-9a52-2f6f0b8f4a11"),
                             ConcurrencyStamp = "c1a9e6d2-3f47-4b8e-8d15-6e0a9b7c2d34",
                             Name = "ADMIN",
                             NormalizedName = "ADMIN"
                         });
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -72,9 +73,8 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                     b.Property<string>("ClaimValue")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("RoleId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -83,7 +83,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetRoleClaims", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -97,9 +97,8 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                     b.Property<string>("ClaimValue")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -108,7 +107,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserClaims", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
                 {
                     b.Property<string>("LoginProvider")
                         .HasColumnType("nvarchar(450)");
@@ -119,9 +118,8 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                     b.Property<string>("ProviderDisplayName")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("UserId")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("LoginProvider", "ProviderKey");
 
@@ -130,13 +128,13 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserLogins", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<System.Guid>", b =>
                 {
-                    b.Property<string>("UserId")
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
-                    b.Property<string>("RoleId")
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("UserId", "RoleId");
 
@@ -145,10 +143,10 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserRoles", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
                 {
-                    b.Property<string>("UserId")
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<string>("LoginProvider")
                         .HasColumnType("nvarchar(450)");
@@ -383,8 +381,8 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("CurrencyId")
-                        .HasColumnType("int")
+                    b.Property<byte?>("CurrencyId")
+                        .HasColumnType("tinyint")
                         .HasColumnName("currency_id");
 
                     b.Property<string>("Ticker")
@@ -400,11 +398,11 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("ZZApp.Domain.Currency", b =>
                 {
-                    b.Property<int>("Id")
+                    b.Property<byte>("Id")
                         .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                        .HasColumnType("tinyint");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<byte>("Id"));
 
                     b.Property<string>("Code")
                         .IsRequired()
@@ -445,7 +443,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                     b.HasData(
                         new
                         {
-                            Id = 1,
+                            Id = (byte)1,
                             Code = "USD",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -455,7 +453,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 2,
+                            Id = (byte)2,
                             Code = "EUR",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -465,7 +463,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 3,
+                            Id = (byte)3,
                             Code = "GBP",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -475,7 +473,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 4,
+                            Id = (byte)4,
                             Code = "JPY",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -485,7 +483,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 5,
+                            Id = (byte)5,
                             Code = "CAD",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -495,7 +493,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 6,
+                            Id = (byte)6,
                             Code = "AUD",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -505,7 +503,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 7,
+                            Id = (byte)7,
                             Code = "CHF",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -515,7 +513,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 8,
+                            Id = (byte)8,
                             Code = "CNY",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -525,7 +523,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 9,
+                            Id = (byte)9,
                             Code = "ARS",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -535,7 +533,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 10,
+                            Id = (byte)10,
                             Code = "BRL",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -545,7 +543,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 11,
+                            Id = (byte)11,
                             Code = "MXN",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -555,7 +553,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 12,
+                            Id = (byte)12,
                             Code = "CLP",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -565,7 +563,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 13,
+                            Id = (byte)13,
                             Code = "COP",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -575,7 +573,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 14,
+                            Id = (byte)14,
                             Code = "PEN",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -585,7 +583,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 15,
+                            Id = (byte)15,
                             Code = "UYU",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -595,7 +593,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 16,
+                            Id = (byte)16,
                             Code = "INR",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -605,7 +603,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 17,
+                            Id = (byte)17,
                             Code = "KRW",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -615,7 +613,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 18,
+                            Id = (byte)18,
                             Code = "SGD",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -625,7 +623,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 19,
+                            Id = (byte)19,
                             Code = "HKD",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -635,7 +633,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         },
                         new
                         {
-                            Id = 20,
+                            Id = (byte)20,
                             Code = "NZD",
                             CreatedAt = new DateTime(2024, 1, 1, 0, 0, 0, 0, DateTimeKind.Utc),
                             IsActive = true,
@@ -659,8 +657,8 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                     b.Property<DateTime>("Date")
                         .HasColumnType("datetime2");
 
-                    b.Property<int>("FromCurrencyId")
-                        .HasColumnType("int")
+                    b.Property<byte>("FromCurrencyId")
+                        .HasColumnType("tinyint")
                         .HasColumnName("from_currency_id");
 
                     b.Property<bool>("IsLatest")
@@ -673,8 +671,8 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("varchar(50)");
 
-                    b.Property<int>("ToCurrencyId")
-                        .HasColumnType("int")
+                    b.Property<byte>("ToCurrencyId")
+                        .HasColumnType("tinyint")
                         .HasColumnName("to_currency_id");
 
                     b.Property<DateTime?>("UpdatedAt")
@@ -709,12 +707,12 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
-                    b.Property<int?>("CurrencyId")
-                        .HasColumnType("int")
+                    b.Property<byte?>("CurrencyId")
+                        .HasColumnType("tinyint")
                         .HasColumnName("currency_id");
 
                     b.Property<DateTime>("Date")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("date");
 
                     b.HasKey("Id");
 
@@ -768,15 +766,15 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("asset_id");
 
-                    b.Property<int?>("CurrencyId")
-                        .HasColumnType("int")
+                    b.Property<byte?>("CurrencyId")
+                        .HasColumnType("tinyint")
                         .HasColumnName("currency_id");
 
                     b.Property<DateTime>("Date")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("date");
 
-                    b.Property<int>("Operation")
-                        .HasColumnType("int");
+                    b.Property<byte>("Operation")
+                        .HasColumnType("tinyint");
 
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(10,3)");
@@ -784,11 +782,11 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                     b.Property<decimal>("Quantity")
                         .HasColumnType("decimal(10,4)");
 
-                    b.Property<int>("Type")
-                        .HasColumnType("int");
+                    b.Property<byte>("Type")
+                        .HasColumnType("tinyint");
 
-                    b.Property<string>("UserId")
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
 
@@ -813,12 +811,12 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         .HasColumnType("int")
                         .HasColumnName("asset_id");
 
-                    b.Property<int?>("CurrencyId")
-                        .HasColumnType("int")
+                    b.Property<byte?>("CurrencyId")
+                        .HasColumnType("tinyint")
                         .HasColumnName("currency_id");
 
                     b.Property<DateTime>("Date")
-                        .HasColumnType("datetime2");
+                        .HasColumnType("date");
 
                     b.Property<decimal>("Quantity")
                         .HasColumnType("decimal(10,2)");
@@ -827,8 +825,8 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         .HasColumnType("decimal(10,3)")
                         .HasColumnName("totalprice");
 
-                    b.Property<string>("UserId")
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Worth")
                         .HasColumnType("decimal(12,5)");
@@ -846,8 +844,9 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
 
             modelBuilder.Entity("ZZApp.Infrastructure.Identity.ApplicationUser", b =>
                 {
-                    b.Property<string>("Id")
-                        .HasColumnType("nvarchar(450)");
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
 
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("int");
@@ -913,16 +912,16 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<System.Guid>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
                     b.HasOne("ZZApp.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
@@ -931,7 +930,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
                 {
                     b.HasOne("ZZApp.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
@@ -940,9 +939,9 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserRole<System.Guid>", b =>
                 {
-                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole<System.Guid>", null)
                         .WithMany()
                         .HasForeignKey("RoleId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -955,7 +954,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
+            modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
                 {
                     b.HasOne("ZZApp.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()

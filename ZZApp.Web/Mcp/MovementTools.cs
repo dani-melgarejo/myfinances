@@ -136,9 +136,10 @@ public sealed class MovementTools(
     }
 
     /// <summary>Id of the user the access token was issued for.</summary>
-    private string UserId() =>
-        http.HttpContext?.User.GetClaim(OpenIddictConstants.Claims.Subject)
-        ?? throw new McpException("The request carries no user.");
+    private Guid UserId() =>
+        Guid.TryParse(http.HttpContext?.User.GetClaim(OpenIddictConstants.Claims.Subject), out var id)
+            ? id
+            : throw new McpException("The request carries no user.");
 
     private static DateTime ParseDate(string value, string parameter) =>
         DateTime.TryParseExact(value.Trim(), DateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)
