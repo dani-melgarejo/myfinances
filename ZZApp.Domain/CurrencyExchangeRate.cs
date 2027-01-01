@@ -48,9 +48,4 @@ public class CurrencyExchangeRate
         IsLatest = false;
         UpdatedAt = utcNow;
     }
-
-    public override string ToString()
-    {
-        return $"CurrencyExchangeRate(FromCurrencyId={FromCurrencyId}, ToCurrencyId={ToCurrencyId}, Rate={Rate}, Date={Date}, IsLatest={IsLatest})";
-    }
 }

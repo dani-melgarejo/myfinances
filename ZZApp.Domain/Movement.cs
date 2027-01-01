@@ -79,11 +79,6 @@ public class Movement
         CurrencyId = currencyId;
     }
 
-    public override string ToString()
-    {
-        return $"Movements(AssetId={AssetId}, Operation={Operation}, Date={Date}, CurrencyId={CurrencyId})";
-    }
-
     private static void EnsureValid(decimal quantity, decimal price)
     {
         if (quantity <= 0)

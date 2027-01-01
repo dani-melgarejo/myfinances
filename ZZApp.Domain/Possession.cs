@@ -43,9 +43,4 @@ public class Possession
 
     /// <summary>Sets the currency the amounts are expressed in.</summary>
     public void ChangeCurrency(byte? currencyId) => CurrencyId = currencyId;
-
-    public override string ToString()
-    {
-        return $"Possession(AssetId={AssetId}, Date={Date}, Quantity={Quantity}, TotalPrice={TotalPrice}, Worth={Worth}, CurrencyId={CurrencyId})";
-    }
 }

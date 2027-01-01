@@ -27,9 +27,4 @@ public class MarketData
 
     /// <summary>Replaces the closing price.</summary>
     public void ChangeClose(decimal close) => Close = close;
-
-    public override string ToString()
-    {
-        return $"MarketData(AssetId={AssetId}, Date={Date}, Close={Close}, CurrencyId={CurrencyId})";
-    }
 }

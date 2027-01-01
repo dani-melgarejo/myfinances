@@ -35,11 +35,6 @@ public class MarketSchedule
         UpdatedAt = utcNow;
     }
 
-    public override string ToString()
-    {
-        return $"MarketSchedule(OpenTimeUtc={OpenTimeUtc}, CloseTimeUtc={CloseTimeUtc})";
-    }
-
     private static void EnsureValid(TimeSpan openTimeUtc, TimeSpan closeTimeUtc)
     {
         if (!IsTimeOfDay(openTimeUtc) || !IsTimeOfDay(closeTimeUtc))
