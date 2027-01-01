@@ -122,6 +122,46 @@
         </div>
     </div>
 
+    <!-- Distribución por activo -->
+    <div id="allocation-container" class="data-card mt-4 d-none">
+        <div class="data-card-header">
+            <div class="data-card-title">
+                <i class="fas fa-chart-pie me-2"></i> <span id="allocation-title">Distribución por Activo</span>
+            </div>
+        </div>
+        <div class="data-card-body p-4">
+            <p id="allocation-message" class="text-muted mb-0 d-none"></p>
+            <div id="allocation-content" class="row g-4 align-items-center">
+                <div class="col-lg-5">
+                    <div class="allocation-chart-wrapper">
+                        <canvas id="allocation-chart" role="img" aria-label="Gráfico circular con el porcentaje de cada activo. Los valores están en la tabla."></canvas>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0" id="allocation-table">
+                            <thead>
+                                <tr>
+                                    <th>Activo</th>
+                                    <th class="text-end">Valor</th>
+                                    <th class="text-end">% del Total</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td>Total</td>
+                                    <td class="text-end" id="allocation-total"></td>
+                                    <td class="text-end">100.00%</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Mensaje de error -->
     <div id="error-message" class="alert alert-danger d-none" role="alert">
         <!-- El mensaje de error se mostrará aquí -->
@@ -133,6 +173,11 @@
     <script>
         $(document).ready(function() {
             let chart = null;
+            let allocationChart = null;
+            let allocationRequest = null;
+
+            const allocationColors = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+            const othersColor = '#9c9c9c';
 
             $('#btn-generate-report').click(function() {
                 generateReport();
@@ -167,6 +212,8 @@
                     fechaFin: fechaFin
                 };
 
+                loadAllocation(requestData);
+
                 $.ajax({
                     url: '@Url.Action("GetChartComparisonData", "Portfolio")',
                     type: 'POST',
@@ -187,6 +234,116 @@
                     error: function(xhr, status, error) {
                         $('#loading').addClass('d-none');
                         showError('Error al generar el reporte: ' + (xhr.responseText || error));
+                    }
+                });
+            }
+
+            function loadAllocation(requestData) {
+                // Una respuesta anterior no debe pisar la del último período elegido
+                if (allocationRequest) {
+                    allocationRequest.abort();
+                }
+
+                $('#allocation-container').addClass('d-none');
+
+                allocationRequest = $.ajax({
+                    url: '@Url.Action("GetReportData", "Portfolio")',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify(requestData),
+                    success: function(response) {
+                        if (response.success) {
+                            displayAllocation(response.data, response.currency.symbol, requestData.fechaFin);
+                        } else {
+                            showAllocationMessage('No se pudo cargar la distribución por activo');
+                        }
+                    },
+                    error: function(xhr, status) {
+                        if (status !== 'abort') {
+                            showAllocationMessage('No se pudo cargar la distribución por activo');
+                        }
+                    }
+                });
+            }
+
+            function showAllocationMessage(message) {
+                $('#allocation-message').text(message).removeClass('d-none');
+                $('#allocation-content').addClass('d-none');
+                $('#allocation-container').removeClass('d-none');
+            }
+
+            function displayAllocation(data, symbol, fechaFin) {
+                $('#allocation-title').text('Distribución por Activo al ' + fechaFin.split('-').reverse().join('/'));
+
+                const assets = data
+                    .filter(item => item.tipoReporte === 'RESUMEN POR ACTIVO' && item.tenenciaFinal > 0)
+                    .sort((a, b) => b.tenenciaFinal - a.tenenciaFinal);
+
+                if (assets.length === 0) {
+                    showAllocationMessage('No hay tenencias al final del período seleccionado');
+                    return;
+                }
+
+                const total = assets.reduce((sum, item) => sum + item.tenenciaFinal, 0);
+                const percentage = value => formatNumber(value / total * 100) + '%';
+
+                // Si no alcanzan los colores, los activos más chicos se agrupan en "Otros" solo en el gráfico
+                const ownSlices = assets.length > allocationColors.length ? allocationColors.length - 1 : assets.length;
+                const slices = assets.slice(0, ownSlices).map((item, index) => ({
+                    label: item.ticker, value: item.tenenciaFinal, color: allocationColors[index]
+                }));
+                if (ownSlices < assets.length) {
+                    slices.push({
+                        label: 'Otros',
+                        value: assets.slice(ownSlices).reduce((sum, item) => sum + item.tenenciaFinal, 0),
+                        color: othersColor
+                    });
+                }
+
+                const tbody = $('#allocation-table tbody').empty();
+                assets.forEach(function(item, index) {
+                    const color = index < ownSlices ? allocationColors[index] : othersColor;
+                    $('<tr>').append(
+                        $('<td>').append(
+                            $('<span class="allocation-swatch">').css('background-color', color),
+                            $('<strong>').text(item.ticker)),
+                        $('<td class="text-end">').text(symbol + formatNumber(item.tenenciaFinal)),
+                        $('<td class="text-end">').text(percentage(item.tenenciaFinal))
+                    ).appendTo(tbody);
+                });
+                $('#allocation-total').text(symbol + formatNumber(total));
+
+                $('#allocation-message').addClass('d-none');
+                $('#allocation-content').removeClass('d-none');
+                $('#allocation-container').removeClass('d-none');
+
+                if (allocationChart) {
+                    allocationChart.destroy();
+                }
+
+                allocationChart = new Chart(document.getElementById('allocation-chart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: slices.map(slice => slice.label),
+                        datasets: [{
+                            data: slices.map(slice => slice.value),
+                            backgroundColor: slices.map(slice => slice.color),
+                            borderColor: '#fff',
+                            borderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            // La tabla de al lado hace de leyenda
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: context => ' ' + symbol + formatNumber(context.raw) + ' (' + percentage(context.raw) + ')'
+                                }
+                            }
+                        }
                     }
                 });
             }
@@ -432,8 +589,25 @@
             height: 500px !important;
         }
 
-        .data-card-body {
+        #charts-container .data-card-body {
             min-height: 550px;
+        }
+
+        .allocation-chart-wrapper {
+            position: relative;
+            height: 320px;
+        }
+
+        .allocation-swatch {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            margin-right: 0.5rem;
+            border-radius: 3px;
+        }
+
+        #allocation-table td {
+            font-variant-numeric: tabular-nums;
         }
     </style>
 }
