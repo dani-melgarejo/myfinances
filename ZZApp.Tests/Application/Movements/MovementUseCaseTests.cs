@@ -42,14 +42,14 @@ public class MovementUseCaseTests
     }
 
     [Fact]
-    public async Task AddMovement_stores_the_movement_with_its_owner_and_time()
+    public async Task AddMovement_stores_the_movement_with_its_owner_and_day()
     {
         await Add().ExecuteAsync(5, 1, Afternoon, 3m, 12m, 0, 2, PortfolioSeed.UserId);
 
         var stored = Assert.Single(_movements.Items);
         Assert.Equal(5, stored.AssetId);
         Assert.Equal(MovementOperation.Sell, stored.Operation);
-        Assert.Equal(Afternoon, stored.Date);
+        Assert.Equal(Afternoon.Date, stored.Date);
         Assert.Equal(3m, stored.Quantity);
         Assert.Equal(12m, stored.Price);
         Assert.Equal(2, stored.CurrencyId);

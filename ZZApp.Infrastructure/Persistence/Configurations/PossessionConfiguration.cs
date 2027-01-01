@@ -12,12 +12,12 @@ public class PossessionConfiguration : IEntityTypeConfiguration<Possession>
         builder.ToTable("possessions");
         builder.HasKey(p => p.Id);
         builder.Property(p => p.Id).ValueGeneratedOnAdd();
-        builder.Property(p => p.Date).IsRequired();
+        builder.Property(p => p.Date).HasColumnType("date").IsRequired();
         builder.Property(p => p.AssetId).HasColumnName("asset_id").IsRequired();
         builder.Property(p => p.Quantity).HasColumnType("decimal(10,2)").IsRequired();
         builder.Property(p => p.TotalPrice).HasColumnName("totalprice").HasColumnType("decimal(10,3)").IsRequired();
         builder.Property(p => p.Worth).HasColumnType("decimal(12,5)").IsRequired();
-        builder.Property(p => p.CurrencyId).HasColumnName("currency_id");
+        builder.Property(p => p.CurrencyId).HasColumnName("currency_id").HasConversion(CurrencyIdConversion.Converter);
 
         builder.HasOne(p => p.Asset)
             .WithMany()

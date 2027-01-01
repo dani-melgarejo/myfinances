@@ -32,7 +32,7 @@ public class Movement
     /// <summary>Quantity as it affects the holding: positive for a buy, negative for anything else.</summary>
     public decimal SignedQuantity => Operation == MovementOperation.Buy ? Quantity : -Quantity;
 
-    /// <summary>Creates a movement; the date keeps its time of day. Throws <see cref="DomainException"/> when the quantity is not greater than zero or the price is negative.</summary>
+    /// <summary>Creates a movement; the date is stored without time, as the column holds only the day. Throws <see cref="DomainException"/> when the quantity is not greater than zero or the price is negative.</summary>
     public static Movement Create(
         int assetId,
         MovementOperation operation,
@@ -49,7 +49,7 @@ public class Movement
         {
             AssetId = assetId,
             Operation = operation,
-            Date = date,
+            Date = date.Date,
             Quantity = quantity,
             Price = price,
             Type = type,

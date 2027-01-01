@@ -148,7 +148,7 @@ public sealed class SqlPortfolioReportQueries(
                 FROM movements m
                 LEFT JOIN ExchangeRates er ON er.FromCurrencyId = ISNULL(m.currency_id, (SELECT Id FROM currencies WHERE Code = 'USD'))
                 WHERE m.UserId = @user_id
-                AND m.Date >= @fecha_inicio AND m.Date <= @fecha_fin
+                AND m.Date >= @fecha_inicio AND m.Date < DATEADD(DAY, 1, @fecha_fin)
                 GROUP BY m.asset_id
             ),
             AssetSummary AS (
@@ -215,7 +215,7 @@ public sealed class SqlPortfolioReportQueries(
                         SUM(GananciaPerdida) * 100 / (SUM(TenenciaInicial) + SUM(InversionNeta))
                     ELSE 0 
                 END AS PorcentajeGananciaPerdida,
-                ROUND((SELECT TOP 1 SP500Rendimiento FROM SP500Performance), 2) AS SP500Rendimiento,
+                ISNULL(ROUND((SELECT TOP 1 SP500Rendimiento FROM SP500Performance), 2), 0) AS SP500Rendimiento,
                 @currency_code AS CurrencyCode,
                 @currency_symbol AS CurrencySymbol
             FROM AssetSummary
@@ -637,10 +637,10 @@ public sealed class SqlPortfolioReportQueries(
                             FROM movements m
                             LEFT JOIN ExchangeRates er ON er.FromCurrencyId = ISNULL(m.currency_id, (SELECT Id FROM currencies WHERE Code = 'USD'))
                             WHERE m.UserId = @user_id
-                            AND m.Date >= @fecha_inicio AND m.Date <= ad.Fecha), 0) AS InversionNetaAcumulada
+                            AND m.Date >= @fecha_inicio AND m.Date < DATEADD(DAY, 1, ad.Fecha)), 0) AS InversionNetaAcumulada
                 FROM AllDates ad
                 WHERE (SELECT ValorInicial FROM ValorInicialPortfolio) > 0 
-                   OR (SELECT COUNT(*) FROM movements m WHERE m.UserId = @user_id AND m.Date >= @fecha_inicio AND m.Date <= ad.Fecha) > 0
+                   OR (SELECT COUNT(*) FROM movements m WHERE m.UserId = @user_id AND m.Date >= @fecha_inicio AND m.Date < DATEADD(DAY, 1, ad.Fecha)) > 0
             ),
             -- Valor inicial del SP500 (antes del período)
             SP500Inicial AS (

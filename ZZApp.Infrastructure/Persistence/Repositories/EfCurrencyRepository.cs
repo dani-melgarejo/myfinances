@@ -13,7 +13,10 @@ public sealed class EfCurrencyRepository(ApplicationDbContext context) : ICurren
             .ToListAsync(ct);
 
     public Task<Currency?> GetByIdAsync(int id, CancellationToken ct) =>
-        context.Currencies.FirstOrDefaultAsync(c => c.Id == id, ct);
+        // The key is a tinyint: an id outside its range cannot exist, and asking the database for it would overflow.
+        id is < byte.MinValue or > byte.MaxValue
+            ? Task.FromResult<Currency?>(null)
+            : context.Currencies.FirstOrDefaultAsync(c => c.Id == id, ct);
 
     public Task<Currency?> GetDefaultAsync(CancellationToken ct) =>
         context.Currencies.FirstOrDefaultAsync(c => c.IsDefault && c.IsActive, ct);

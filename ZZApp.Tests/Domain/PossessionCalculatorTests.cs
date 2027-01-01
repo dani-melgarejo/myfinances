@@ -86,6 +86,17 @@ public class PossessionCalculatorTests
     }
 
     [Fact]
+    public void Movement_with_time_of_day_is_held_from_its_own_day()
+    {
+        // Rows loaded before movements.Date became a date column can still carry a time.
+        var afternoonBuy = TestMovements.Loaded(1, 0, Day(3).AddHours(15), 2m, 10m);
+
+        var snapshots = PossessionCalculator.Calculate([afternoonBuy], [(Day(2), 10m), (Day(3), 11m)]);
+
+        Assert.Equal(new PossessionSnapshot(Day(3), 2m, 22m, 2m), snapshots[1]);
+    }
+
+    [Fact]
     public void Accepts_movements_that_break_the_new_rules()
     {
         var zeroQuantity = TestMovements.Loaded(1, 0, Day(2), 0m, 5m);

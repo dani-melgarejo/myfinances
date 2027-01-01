@@ -10,7 +10,9 @@ public class CurrencyConfiguration : IEntityTypeConfiguration<Currency>
     {
         builder.ToTable("currencies");
         builder.HasKey(c => c.Id);
-        builder.Property(c => c.Id).ValueGeneratedOnAdd();
+        // tinyint en la base: hay pocas monedas y la clave se repite en cada movimiento, precio y tenencia.
+        // La clave no usa CurrencyIdConversion: al insertar, EF le pone un valor temporal negativo que esa conversión rechazaría.
+        builder.Property(c => c.Id).HasConversion<byte>().ValueGeneratedOnAdd();
         builder.Property(c => c.Code).HasColumnType("varchar(3)").HasMaxLength(3).IsRequired();
         builder.Property(c => c.Name).HasColumnType("varchar(50)").HasMaxLength(50).IsRequired();
         builder.Property(c => c.Symbol).HasColumnType("varchar(5)").HasMaxLength(5).IsRequired();

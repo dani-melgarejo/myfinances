@@ -52,7 +52,7 @@ public class MovementTests
     public void Create_accepts_zero_price() => Assert.Equal(0m, Create(price: 0m).Price);
 
     [Fact]
-    public void Create_keeps_time_of_day() => Assert.Equal(Afternoon, Create().Date);
+    public void Create_drops_time_of_day() => Assert.Equal(Afternoon.Date, Create().Date);
 
     [Fact]
     public void Update_applies_the_same_rules()
