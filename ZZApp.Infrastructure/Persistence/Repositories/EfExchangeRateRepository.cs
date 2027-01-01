@@ -6,7 +6,7 @@ namespace ZZApp.Infrastructure.Persistence.Repositories;
 
 public sealed class EfExchangeRateRepository(ApplicationDbContext context) : IExchangeRateRepository
 {
-    public Task<CurrencyExchangeRate?> GetLatestAsync(int fromCurrencyId, int toCurrencyId, CancellationToken ct) =>
+    public Task<CurrencyExchangeRate?> GetLatestAsync(byte fromCurrencyId, byte toCurrencyId, CancellationToken ct) =>
         context.CurrencyExchangeRates
             .Include(r => r.FromCurrency)
             .Include(r => r.ToCurrency)

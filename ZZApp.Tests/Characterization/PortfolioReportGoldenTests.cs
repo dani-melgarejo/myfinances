@@ -17,9 +17,9 @@ public class PortfolioReportGoldenTests : IClassFixture<PortfolioReportGoldenTes
 
     [Theory]
     [InlineData(null, "usd")]
-    [InlineData(2, "eur")]
-    [InlineData(9999, "usd")]
-    public async Task Summary_report(int? targetCurrencyId, string label)
+    [InlineData((byte)2, "eur")]
+    [InlineData((byte)200, "usd")]
+    public async Task Summary_report(byte? targetCurrencyId, string label)
     {
         using var db = _database.Fixture.CreateContext();
         var rows = await Reports(db).GetPortfolioReportAsync(From, To, PortfolioSeed.UserId, targetCurrencyId, default);
@@ -28,9 +28,9 @@ public class PortfolioReportGoldenTests : IClassFixture<PortfolioReportGoldenTes
 
     [Theory]
     [InlineData(null, "usd")]
-    [InlineData(2, "eur")]
-    [InlineData(9999, "usd")]
-    public async Task Monthly_report(int? targetCurrencyId, string label)
+    [InlineData((byte)2, "eur")]
+    [InlineData((byte)200, "usd")]
+    public async Task Monthly_report(byte? targetCurrencyId, string label)
     {
         using var db = _database.Fixture.CreateContext();
         var rows = await Reports(db).GetMonthlyPortfolioReportAsync(From, To, PortfolioSeed.UserId, targetCurrencyId, default);
@@ -39,9 +39,9 @@ public class PortfolioReportGoldenTests : IClassFixture<PortfolioReportGoldenTes
 
     [Theory]
     [InlineData(null, "usd")]
-    [InlineData(2, "eur")]
-    [InlineData(9999, "usd")]
-    public async Task Daily_report(int? targetCurrencyId, string label)
+    [InlineData((byte)2, "eur")]
+    [InlineData((byte)200, "usd")]
+    public async Task Daily_report(byte? targetCurrencyId, string label)
     {
         using var db = _database.Fixture.CreateContext();
         var rows = await Reports(db).GetDailyPortfolioReportAsync(From, To, PortfolioSeed.UserId, targetCurrencyId, default);
@@ -50,9 +50,9 @@ public class PortfolioReportGoldenTests : IClassFixture<PortfolioReportGoldenTes
 
     [Theory]
     [InlineData(null, "usd")]
-    [InlineData(2, "eur")]
-    [InlineData(9999, "usd")]
-    public async Task Chart_comparison(int? targetCurrencyId, string label)
+    [InlineData((byte)2, "eur")]
+    [InlineData((byte)200, "usd")]
+    public async Task Chart_comparison(byte? targetCurrencyId, string label)
     {
         using var db = _database.Fixture.CreateContext();
         var rows = await Reports(db).GetPortfolioChartComparisonAsync(From, To, PortfolioSeed.UserId, targetCurrencyId, default);

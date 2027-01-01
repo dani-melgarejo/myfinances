@@ -8,7 +8,7 @@ public interface ICurrencyRepository
     Task<IReadOnlyList<Currency>> GetActiveAsync(CancellationToken ct);
 
     /// <summary>Returns the currency with that id, or null.</summary>
-    Task<Currency?> GetByIdAsync(int id, CancellationToken ct);
+    Task<Currency?> GetByIdAsync(byte id, CancellationToken ct);
 
     /// <summary>Returns the active currency marked as default, or null.</summary>
     Task<Currency?> GetDefaultAsync(CancellationToken ct);

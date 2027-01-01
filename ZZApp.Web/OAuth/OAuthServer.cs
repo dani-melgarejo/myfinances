@@ -24,6 +24,14 @@ public static class OAuthServer
     /// <summary>Rate limiter policy of the client registration endpoint.</summary>
     public const string RegistrationRateLimit = "oauth-registration";
 
+    // Generated once per process and only on first use: OpenIddict requires that some key exists, but creating a pair
+    // of keys every time the server options are built takes over a second.
+    private static readonly Lazy<Microsoft.IdentityModel.Tokens.RsaSecurityKey> EncryptionKey = new(NewKey);
+    private static readonly Lazy<Microsoft.IdentityModel.Tokens.RsaSecurityKey> SigningKey = new(NewKey);
+
+    private static Microsoft.IdentityModel.Tokens.RsaSecurityKey NewKey() =>
+        new(System.Security.Cryptography.RSA.Create(2048)) { KeyId = Guid.NewGuid().ToString("N") };
+
     public const string McpPath = "/mcp";
     public const string RegistrationPath = "/connect/register";
 
@@ -65,7 +73,7 @@ public static class OAuthServer
                 // Codes and tokens are protected with ASP.NET Core Data Protection, the same key ring that already
                 // protects the login cookie, so they survive a restart exactly when the cookie does.
                 // The ephemeral keys below are never used for them: OpenIddict only requires that some key exists.
-                server.AddEphemeralEncryptionKey().AddEphemeralSigningKey();
+                server.AddEncryptionKey(EncryptionKey.Value).AddSigningKey(SigningKey.Value);
                 server.UseDataProtection();
 
                 server.UseAspNetCore()

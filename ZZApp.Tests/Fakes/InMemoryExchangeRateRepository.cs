@@ -8,7 +8,7 @@ public sealed class InMemoryExchangeRateRepository : IExchangeRateRepository
 {
     public List<CurrencyExchangeRate> Items { get; } = [];
 
-    public Task<CurrencyExchangeRate?> GetLatestAsync(int fromCurrencyId, int toCurrencyId, CancellationToken ct) =>
+    public Task<CurrencyExchangeRate?> GetLatestAsync(byte fromCurrencyId, byte toCurrencyId, CancellationToken ct) =>
         Task.FromResult(Items.FirstOrDefault(r =>
             r.FromCurrencyId == fromCurrencyId && r.ToCurrencyId == toCurrencyId && r.IsLatest));
 

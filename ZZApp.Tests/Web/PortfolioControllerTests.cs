@@ -54,7 +54,7 @@ public class PortfolioControllerTests : IDisposable
         await db.Possessions.ExecuteUpdateAsync(set => set.SetProperty(p => p.UserId, userId));
     }
 
-    private static object Period(int? targetCurrencyId = null) =>
+    private static object Period(byte? targetCurrencyId = null) =>
         new { fechaInicio = "2025-01-02", fechaFin = "2025-01-07", targetCurrencyId };
 
     private static async Task<JsonElement> JsonAsync(HttpResponseMessage response) =>
@@ -108,8 +108,8 @@ public class PortfolioControllerTests : IDisposable
 
     [Theory]
     [InlineData(null, "usd", "USD", "$")]
-    [InlineData(2, "eur", "EUR", "€")]
-    public async Task Summary_report_returns_the_signed_in_users_rows_in_the_chosen_currency(int? currencyId, string label, string code, string symbol)
+    [InlineData((byte)2, "eur", "EUR", "€")]
+    public async Task Summary_report_returns_the_signed_in_users_rows_in_the_chosen_currency(byte? currencyId, string label, string code, string symbol)
     {
         var json = await JsonAsync(await _client.PostAsJsonAsync("/Portfolio/GetReportData", Period(currencyId)));
 
@@ -121,8 +121,8 @@ public class PortfolioControllerTests : IDisposable
 
     [Theory]
     [InlineData(null, "usd", "USD", "$")]
-    [InlineData(2, "eur", "EUR", "€")]
-    public async Task Monthly_report_returns_the_signed_in_users_rows_in_the_chosen_currency(int? currencyId, string label, string code, string symbol)
+    [InlineData((byte)2, "eur", "EUR", "€")]
+    public async Task Monthly_report_returns_the_signed_in_users_rows_in_the_chosen_currency(byte? currencyId, string label, string code, string symbol)
     {
         var json = await JsonAsync(await _client.PostAsJsonAsync("/Portfolio/GetMonthlyReportData", Period(currencyId)));
 
@@ -134,8 +134,8 @@ public class PortfolioControllerTests : IDisposable
 
     [Theory]
     [InlineData(null, "usd", "USD", "$")]
-    [InlineData(2, "eur", "EUR", "€")]
-    public async Task Daily_report_returns_the_signed_in_users_rows_in_the_chosen_currency(int? currencyId, string label, string code, string symbol)
+    [InlineData((byte)2, "eur", "EUR", "€")]
+    public async Task Daily_report_returns_the_signed_in_users_rows_in_the_chosen_currency(byte? currencyId, string label, string code, string symbol)
     {
         var json = await JsonAsync(await _client.PostAsJsonAsync("/Portfolio/GetDailyReportData", Period(currencyId)));
 
@@ -147,8 +147,8 @@ public class PortfolioControllerTests : IDisposable
 
     [Theory]
     [InlineData(null, "usd")]
-    [InlineData(2, "eur")]
-    public async Task Chart_comparison_returns_the_signed_in_users_series(int? currencyId, string label)
+    [InlineData((byte)2, "eur")]
+    public async Task Chart_comparison_returns_the_signed_in_users_series(byte? currencyId, string label)
     {
         var json = await JsonAsync(await _client.PostAsJsonAsync("/Portfolio/GetChartComparisonData", Period(currencyId)));
 

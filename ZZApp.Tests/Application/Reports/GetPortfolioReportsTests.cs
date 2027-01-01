@@ -48,31 +48,31 @@ public class GetPortfolioReportsTests
 
     private sealed class RecordingQueries : IPortfolioReportQueries
     {
-        public List<(string Report, DateTime From, DateTime To, Guid UserId, int? CurrencyId)> Calls { get; } = [];
+        public List<(string Report, DateTime From, DateTime To, Guid UserId, byte? CurrencyId)> Calls { get; } = [];
 
         public Task<IEnumerable<PortfolioReportViewModel>> GetPortfolioReportAsync(
-            DateTime fechaInicio, DateTime fechaFin, Guid userId, int? targetCurrencyId, CancellationToken ct)
+            DateTime fechaInicio, DateTime fechaFin, Guid userId, byte? targetCurrencyId, CancellationToken ct)
         {
             Calls.Add(("summary", fechaInicio, fechaFin, userId, targetCurrencyId));
             return Task.FromResult<IEnumerable<PortfolioReportViewModel>>([new PortfolioReportViewModel { TipoReporte = "Total", Ticker = "AAA" }]);
         }
 
         public Task<IEnumerable<MonthlyPortfolioReportViewModel>> GetMonthlyPortfolioReportAsync(
-            DateTime fechaInicio, DateTime fechaFin, Guid userId, int? targetCurrencyId, CancellationToken ct)
+            DateTime fechaInicio, DateTime fechaFin, Guid userId, byte? targetCurrencyId, CancellationToken ct)
         {
             Calls.Add(("monthly", fechaInicio, fechaFin, userId, targetCurrencyId));
             return Task.FromResult<IEnumerable<MonthlyPortfolioReportViewModel>>([new MonthlyPortfolioReportViewModel { Mes = "2025-01" }]);
         }
 
         public Task<IEnumerable<DailyPortfolioReportViewModel>> GetDailyPortfolioReportAsync(
-            DateTime fechaInicio, DateTime fechaFin, Guid userId, int? targetCurrencyId, CancellationToken ct)
+            DateTime fechaInicio, DateTime fechaFin, Guid userId, byte? targetCurrencyId, CancellationToken ct)
         {
             Calls.Add(("daily", fechaInicio, fechaFin, userId, targetCurrencyId));
             return Task.FromResult<IEnumerable<DailyPortfolioReportViewModel>>([new DailyPortfolioReportViewModel { Fecha = fechaInicio }]);
         }
 
         public Task<IEnumerable<PortfolioChartComparisonViewModel>> GetPortfolioChartComparisonAsync(
-            DateTime fechaInicio, DateTime fechaFin, Guid userId, int? targetCurrencyId, CancellationToken ct)
+            DateTime fechaInicio, DateTime fechaFin, Guid userId, byte? targetCurrencyId, CancellationToken ct)
         {
             Calls.Add(("chart", fechaInicio, fechaFin, userId, targetCurrencyId));
             return Task.FromResult<IEnumerable<PortfolioChartComparisonViewModel>>([new PortfolioChartComparisonViewModel { Fecha = fechaFin }]);

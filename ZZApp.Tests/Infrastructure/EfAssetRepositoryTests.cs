@@ -73,7 +73,7 @@ public class EfAssetRepositoryTests : IDisposable
             var repository = new EfAssetRepository(db);
             var reloaded = await repository.GetByIdAsync(id, default);
             Assert.Equal("TMP2", reloaded!.Ticker);
-            Assert.Equal(2, reloaded.CurrencyId);
+            Assert.Equal((byte?)2, reloaded.CurrencyId);
             await repository.DeleteAsync(reloaded, default);
             Assert.Null(await repository.GetByIdAsync(id, default));
         }

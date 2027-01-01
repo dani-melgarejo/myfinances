@@ -160,7 +160,7 @@ public class StocksControllerTests : IDisposable
         var created = (await MovementsAsync()).Last();
         Assert.Equal((_ids.BbbId, MovementOperation.Buy, 4m, 13m, userId), (created.AssetId, created.Operation, created.Quantity, created.Price, created.UserId));
         Assert.Equal(new DateTime(2025, 1, 8), created.Date);
-        Assert.Equal(1, created.CurrencyId);
+        Assert.Equal((byte?)1, created.CurrencyId);
     }
 
     [Fact]

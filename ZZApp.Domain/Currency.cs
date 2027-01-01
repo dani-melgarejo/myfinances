@@ -2,7 +2,7 @@
 
 public class Currency
 {
-    public int Id { get; set; }
+    public byte Id { get; set; }
 
     public string Code { get; set; } = string.Empty;
 

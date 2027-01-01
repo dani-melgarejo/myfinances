@@ -74,7 +74,7 @@ public class AssetControllerTests : IDisposable
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("/Asset", response.Headers.Location?.OriginalString);
         var created = Assert.Single(await AssetsAsync(), a => a.Ticker == "NEW");
-        Assert.Equal(2, created.CurrencyId);
+        Assert.Equal((byte?)2, created.CurrencyId);
         Assert.Contains("Asset creado correctamente.", await _client.GetStringAsync("/Asset"));
     }
 
@@ -125,7 +125,7 @@ public class AssetControllerTests : IDisposable
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         Assert.Equal("/Asset", response.Headers.Location?.OriginalString);
         var edited = Assert.Single(await AssetsAsync(), a => a.Id == _ids.BbbId);
-        Assert.Equal(("BBB2", 1), (edited.Ticker, edited.CurrencyId));
+        Assert.Equal(("BBB2", (byte?)1), (edited.Ticker, edited.CurrencyId));
     }
 
     [Fact]

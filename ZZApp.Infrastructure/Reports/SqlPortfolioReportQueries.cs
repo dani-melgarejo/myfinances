@@ -14,7 +14,7 @@ public sealed class SqlPortfolioReportQueries(
     private readonly ApplicationDbContext _context = context;
     private readonly ILogger<SqlPortfolioReportQueries> _logger = logger;
 
-    public async Task<IEnumerable<PortfolioReportViewModel>> GetPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, Guid userId, int? targetCurrencyId, CancellationToken ct)
+    public async Task<IEnumerable<PortfolioReportViewModel>> GetPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, Guid userId, byte? targetCurrencyId, CancellationToken ct)
     {
         try
         {
@@ -235,7 +235,7 @@ public sealed class SqlPortfolioReportQueries(
         }
     }
 
-    public async Task<IEnumerable<MonthlyPortfolioReportViewModel>> GetMonthlyPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, Guid userId, int? targetCurrencyId, CancellationToken ct)
+    public async Task<IEnumerable<MonthlyPortfolioReportViewModel>> GetMonthlyPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, Guid userId, byte? targetCurrencyId, CancellationToken ct)
     {
         try
         {
@@ -365,7 +365,7 @@ public sealed class SqlPortfolioReportQueries(
         }
     }
 
-    public async Task<IEnumerable<DailyPortfolioReportViewModel>> GetDailyPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, Guid userId, int? targetCurrencyId, CancellationToken ct)
+    public async Task<IEnumerable<DailyPortfolioReportViewModel>> GetDailyPortfolioReportAsync(DateTime fechaInicio, DateTime fechaFin, Guid userId, byte? targetCurrencyId, CancellationToken ct)
     {
         try
         {
@@ -547,7 +547,7 @@ public sealed class SqlPortfolioReportQueries(
         }
     }
 
-    private async Task<(int Id, string Code, string Symbol)> GetTargetCurrencyAsync(int? targetCurrencyId, CancellationToken ct)
+    private async Task<(byte Id, string Code, string Symbol)> GetTargetCurrencyAsync(byte? targetCurrencyId, CancellationToken ct)
     {
         if (targetCurrencyId.HasValue)
         {
@@ -563,7 +563,7 @@ public sealed class SqlPortfolioReportQueries(
         return (usdCurrency?.Id ?? 1, usdCurrency?.Code ?? "USD", usdCurrency?.Symbol ?? "$");
     }
 
-    public async Task<IEnumerable<PortfolioChartComparisonViewModel>> GetPortfolioChartComparisonAsync(DateTime fechaInicio, DateTime fechaFin, Guid userId, int? targetCurrencyId, CancellationToken ct)
+    public async Task<IEnumerable<PortfolioChartComparisonViewModel>> GetPortfolioChartComparisonAsync(DateTime fechaInicio, DateTime fechaFin, Guid userId, byte? targetCurrencyId, CancellationToken ct)
     {
         try
         {

@@ -21,7 +21,7 @@ public class Possession
     public decimal Worth { get; private set; }
 
     // Currency relationship - nullable for backward compatibility (null = USD)
-    public int? CurrencyId { get; private set; }
+    public byte? CurrencyId { get; private set; }
 
     public Currency? Currency { get; private set; }
 
@@ -29,7 +29,7 @@ public class Possession
 
     /// <summary>Creates what a user holds of an asset on one day.</summary>
     public static Possession Create(
-        DateTime date, int assetId, decimal quantity, decimal totalPrice, decimal worth, int? currencyId, Guid userId) =>
+        DateTime date, int assetId, decimal quantity, decimal totalPrice, decimal worth, byte? currencyId, Guid userId) =>
         new()
         {
             Date = date,
@@ -42,7 +42,7 @@ public class Possession
         };
 
     /// <summary>Sets the currency the amounts are expressed in.</summary>
-    public void ChangeCurrency(int? currencyId) => CurrencyId = currencyId;
+    public void ChangeCurrency(byte? currencyId) => CurrencyId = currencyId;
 
     public override string ToString()
     {

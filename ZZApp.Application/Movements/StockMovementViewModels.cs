@@ -12,7 +12,7 @@ public class StockMovementViewModel
     public int Type { get; set; }
 
     // Currency support - nullable for backward compatibility (null = USD)
-    public int? CurrencyId { get; set; }
+    public byte? CurrencyId { get; set; }
     public string? CurrencyCode { get; set; }
     public string? CurrencySymbol { get; set; }
 }

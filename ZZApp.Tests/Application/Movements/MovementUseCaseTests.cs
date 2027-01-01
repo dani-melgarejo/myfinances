@@ -52,7 +52,7 @@ public class MovementUseCaseTests
         Assert.Equal(Afternoon.Date, stored.Date);
         Assert.Equal(3m, stored.Quantity);
         Assert.Equal(12m, stored.Price);
-        Assert.Equal(2, stored.CurrencyId);
+        Assert.Equal((byte?)2, stored.CurrencyId);
         Assert.Equal(PortfolioSeed.UserId, stored.UserId);
     }
 
