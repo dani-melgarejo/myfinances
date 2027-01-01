@@ -15,7 +15,7 @@ public static class PossessionCalculator
             // A movement counts from its calendar day on, whatever its time of day: the same rule NetInvestedOn uses.
             var quantity = movements.Where(m => m.Date.Date <= price.Date.Date).Sum(m => m.SignedQuantity);
             var totalPrice = quantity * price.Close;
-            var worth = previous is null ? 0m : totalPrice - previous.TotalPrice - NetInvestedOn(price.Date, movements);
+            var worth = previous is null ? 0m : totalPrice - previous.TotalPrice - NetInvestedBetween(previous.Date, price.Date, movements);
 
             previous = new PossessionSnapshot(price.Date, quantity, totalPrice, worth);
             snapshots.Add(previous);
@@ -24,11 +24,12 @@ public static class PossessionCalculator
         return snapshots;
     }
 
-    private static decimal NetInvestedOn(DateTime day, IReadOnlyList<Movement> movements)
+    /// <summary>What was bought minus what was sold after one price date and up to the next. It is a range and not a single day because a movement can fall on a day without price, such as a weekend: it belongs to the next day that has one.</summary>
+    private static decimal NetInvestedBetween(DateTime previousDay, DateTime day, IReadOnlyList<Movement> movements)
     {
-        var sameDay = movements.Where(m => m.Date.Date == day.Date).ToList();
-        var purchases = sameDay.Where(m => m.Operation == MovementOperation.Buy).Sum(m => m.Quantity * m.Price);
-        var sales = sameDay.Where(m => m.Operation == MovementOperation.Sell).Sum(m => m.Quantity * m.Price);
+        var inRange = movements.Where(m => m.Date.Date > previousDay.Date && m.Date.Date <= day.Date).ToList();
+        var purchases = inRange.Where(m => m.Operation == MovementOperation.Buy).Sum(m => m.Quantity * m.Price);
+        var sales = inRange.Where(m => m.Operation == MovementOperation.Sell).Sum(m => m.Quantity * m.Price);
         return purchases - sales;
     }
 }

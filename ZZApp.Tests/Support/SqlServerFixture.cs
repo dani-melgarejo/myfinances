@@ -9,7 +9,7 @@ namespace ZZApp.Tests.Support;
 /// <summary>
 /// Gives a test its own LocalDB database with the application schema and only the seeded rows.
 /// Databases are pooled: creating one is slow, so a fixture takes a free one and empties it instead of creating and dropping a database per test.
-/// They are dropped when the test process exits; the ones a killed run left behind are dropped by the next run.
+/// They are dropped when the run ends (see <see cref="PooledDatabasesTestFramework"/>); the ones a killed run left behind are dropped by the next run.
 /// </summary>
 public sealed class SqlServerFixture : IDisposable
 {
@@ -19,6 +19,7 @@ public sealed class SqlServerFixture : IDisposable
     // Databases no fixture is using right now. Each test takes one for itself, so tests still run in parallel.
     private static readonly ConcurrentBag<string> Free = [];
     private static readonly ConcurrentBag<string> Created = [];
+    private static readonly object DropLock = new();
 
     private readonly string _database;
     private readonly string _connectionString;
@@ -26,7 +27,17 @@ public sealed class SqlServerFixture : IDisposable
     static SqlServerFixture()
     {
         DropDatabasesOfDeadRuns();
-        AppDomain.CurrentDomain.ProcessExit += (_, _) => DropDatabases(Created);
+        // Fallback for runners that do not dispose the test framework: the process may be killed before this ends.
+        AppDomain.CurrentDomain.ProcessExit += (_, _) => DropPool();
+    }
+
+    /// <summary>Drops every database this run created. Called when the run is over.</summary>
+    internal static void DropPool()
+    {
+        // The framework is disposed more than once (and the process exit calls this too), sometimes before any
+        // database exists: each call drops what there is, one call at a time so two never drop the same database at once.
+        lock (DropLock)
+            DropDatabases(Created, inParallel: true);
     }
 
     /// <summary>Connection string of the fixture database.</summary>
@@ -99,7 +110,9 @@ public sealed class SqlServerFixture : IDisposable
             }
         }
 
-        DropDatabases(stale);
+        // One by one: this runs inside the static constructor, and another thread that touches this class
+        // would wait for the constructor to finish while the constructor waits for that thread.
+        DropDatabases(stale, inParallel: false);
     }
 
     private static bool IsRunning(int processId)
@@ -115,24 +128,45 @@ public sealed class SqlServerFixture : IDisposable
         }
     }
 
-    private static void DropDatabases(IEnumerable<string> databases)
+    private static void DropDatabases(IEnumerable<string> databases, bool inParallel)
     {
         SqlConnection.ClearAllPools();
 
-        // In parallel: the test host gives the process little time once the run is over.
-        Parallel.ForEach(databases, database =>
+        if (!inParallel)
         {
-            try
-            {
-                Execute(
-                    ConnectionStringFor("master"),
-                    $"IF DB_ID('{database}') IS NOT NULL BEGIN ALTER DATABASE [{database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{database}]; END");
-            }
-            catch (SqlException)
-            {
-                // Best effort: a database that cannot be dropped now is dropped by a later run.
-            }
-        });
+            foreach (var database in databases)
+                Drop(database);
+            return;
+        }
+
+        // One thread each, not the thread pool: at the end of a run the pool is slow to hand out threads,
+        // and the test host kills the process shortly after.
+        var threads = databases.Select(database => new Thread(() => Drop(database))).ToList();
+        threads.ForEach(thread => thread.Start());
+        threads.ForEach(thread => thread.Join());
+    }
+
+    private static void Drop(string database)
+    {
+        try
+        {
+            Execute(
+                ConnectionStringFor("master"),
+                // The plain drop is the quick one and is enough once the connection pools are cleared; the second form is for a database something still holds open.
+                $"""
+                BEGIN TRY
+                    DROP DATABASE IF EXISTS [{database}];
+                END TRY
+                BEGIN CATCH
+                    ALTER DATABASE [{database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+                    DROP DATABASE [{database}];
+                END CATCH
+                """);
+        }
+        catch (SqlException)
+        {
+            // Best effort: a database that cannot be dropped now is dropped by a later run.
+        }
     }
 
     // Copies the rows the schema creation inserted (currencies, the admin role, the market schedule...) to a side schema.

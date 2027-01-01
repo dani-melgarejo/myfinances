@@ -29,7 +29,16 @@ public sealed class SqlPortfolioReportQueries(
                 DECLARE @currency_symbol NVARCHAR(10) = {4};
                 DECLARE @user_id UNIQUEIDENTIFIER = {5};
  
-            WITH SP500Data AS (
+            WITH MovementsEffective AS (
+                -- Cada movimiento con la fecha en que impacta en las tenencias: el primer día con precio del activo
+                -- igual o posterior al movimiento. Uno hecho un sábado cuenta el lunes, igual que en PossessionCalculator.
+                -- Sin precio posterior todavía, la fecha queda en NULL y ningún reporte lo cuenta.
+                SELECT m.asset_id, m.Operation, m.Quantity, m.Price, m.currency_id, m.UserId,
+                       (SELECT MIN(sd.Date) FROM stocks_data sd WHERE sd.asset_id = m.asset_id AND sd.Date >= m.Date) AS Date
+                FROM movements m
+                WHERE m.UserId = @user_id
+            ),
+            SP500Data AS (
                 SELECT 
                     -- Para el valor inicial, buscar la fecha más cercana anterior a @fecha_inicio
                     (SELECT TOP 1 [Close] 
@@ -145,7 +154,7 @@ public sealed class SqlPortfolioReportQueries(
                     SUM(CASE WHEN m.Operation = 0 THEN m.Quantity * m.Price * ISNULL(er.ExchangeRate, 1.0) ELSE 0 END) AS Compras,
                     SUM(CASE WHEN m.Operation = 1 THEN m.Quantity * m.Price * ISNULL(er.ExchangeRate, 1.0) ELSE 0 END) AS Ventas,
                     SUM(CASE WHEN m.Operation = 0 THEN m.Quantity * m.Price * ISNULL(er.ExchangeRate, 1.0) ELSE -m.Quantity * m.Price * ISNULL(er.ExchangeRate, 1.0) END) AS InversionNeta
-                FROM movements m
+                FROM MovementsEffective m
                 LEFT JOIN ExchangeRates er ON er.FromCurrencyId = ISNULL(m.currency_id, (SELECT Id FROM currencies WHERE Code = 'USD'))
                 WHERE m.UserId = @user_id
                 AND m.Date >= @fecha_inicio AND m.Date < DATEADD(DAY, 1, @fecha_fin)
@@ -249,7 +258,16 @@ public sealed class SqlPortfolioReportQueries(
             DECLARE @currency_symbol NVARCHAR(10) = {4};
             DECLARE @user_id UNIQUEIDENTIFIER = {5};
  
-            WITH ExchangeRates AS (
+            WITH MovementsEffective AS (
+                -- Cada movimiento con la fecha en que impacta en las tenencias: el primer día con precio del activo
+                -- igual o posterior al movimiento. Uno hecho un sábado cuenta el lunes, igual que en PossessionCalculator.
+                -- Sin precio posterior todavía, la fecha queda en NULL y ningún reporte lo cuenta.
+                SELECT m.asset_id, m.Operation, m.Quantity, m.Price, m.currency_id, m.UserId,
+                       (SELECT MIN(sd.Date) FROM stocks_data sd WHERE sd.asset_id = m.asset_id AND sd.Date >= m.Date) AS Date
+                FROM movements m
+                WHERE m.UserId = @user_id
+            ),
+            ExchangeRates AS (
                 SELECT 
                     c1.Id as FromCurrencyId,
                     c2.Id as ToCurrencyId,
@@ -311,13 +329,13 @@ public sealed class SqlPortfolioReportQueries(
                      LEFT JOIN ExchangeRates er ON er.FromCurrencyId = ISNULL(p_final.currency_id, (SELECT Id FROM currencies WHERE Code = 'USD'))
                      WHERE p_final.UserId = @user_id AND p_final.Date = md.UltimoDiaMes) AS TenenciaFinal,
                     (SELECT SUM(CASE WHEN m.Operation = 0 THEN m.Quantity * m.Price * ISNULL(er.ExchangeRate, 1.0) ELSE 0 END)
-                     FROM movements m LEFT JOIN ExchangeRates er ON er.FromCurrencyId = ISNULL(m.currency_id, (SELECT Id FROM currencies WHERE Code = 'USD'))
+                     FROM MovementsEffective m LEFT JOIN ExchangeRates er ON er.FromCurrencyId = ISNULL(m.currency_id, (SELECT Id FROM currencies WHERE Code = 'USD'))
                      WHERE m.UserId = @user_id AND FORMAT(m.Date, 'yyyy-MM') = md.Mes) AS Compras,
                     (SELECT SUM(CASE WHEN m.Operation = 1 THEN m.Quantity * m.Price * ISNULL(er.ExchangeRate, 1.0) ELSE 0 END)
-                     FROM movements m LEFT JOIN ExchangeRates er ON er.FromCurrencyId = ISNULL(m.currency_id, (SELECT Id FROM currencies WHERE Code = 'USD'))
+                     FROM MovementsEffective m LEFT JOIN ExchangeRates er ON er.FromCurrencyId = ISNULL(m.currency_id, (SELECT Id FROM currencies WHERE Code = 'USD'))
                      WHERE m.UserId = @user_id AND FORMAT(m.Date, 'yyyy-MM') = md.Mes) AS Ventas,
                     (SELECT SUM(CASE WHEN m.Operation = 0 THEN m.Quantity * m.Price * ISNULL(er.ExchangeRate, 1.0) ELSE -m.Quantity * m.Price * ISNULL(er.ExchangeRate, 1.0) END)
-                     FROM movements m LEFT JOIN ExchangeRates er ON er.FromCurrencyId = ISNULL(m.currency_id, (SELECT Id FROM currencies WHERE Code = 'USD'))
+                     FROM MovementsEffective m LEFT JOIN ExchangeRates er ON er.FromCurrencyId = ISNULL(m.currency_id, (SELECT Id FROM currencies WHERE Code = 'USD'))
                      WHERE m.UserId = @user_id AND FORMAT(m.Date, 'yyyy-MM') = md.Mes) AS InversionNeta
                 FROM MonthlyData md
             ),
@@ -380,7 +398,16 @@ public sealed class SqlPortfolioReportQueries(
             DECLARE @user_id UNIQUEIDENTIFIER = {5};
  
             -- CTE para obtener las tasas de cambio más recientes
-            WITH ExchangeRates AS (
+            WITH MovementsEffective AS (
+                -- Cada movimiento con la fecha en que impacta en las tenencias: el primer día con precio del activo
+                -- igual o posterior al movimiento. Uno hecho un sábado cuenta el lunes, igual que en PossessionCalculator.
+                -- Sin precio posterior todavía, la fecha queda en NULL y ningún reporte lo cuenta.
+                SELECT m.asset_id, m.Operation, m.Quantity, m.Price, m.currency_id, m.UserId,
+                       (SELECT MIN(sd.Date) FROM stocks_data sd WHERE sd.asset_id = m.asset_id AND sd.Date >= m.Date) AS Date
+                FROM movements m
+                WHERE m.UserId = @user_id
+            ),
+            ExchangeRates AS (
                 SELECT 
                     c1.Id as FromCurrencyId,
                     c2.Id as ToCurrencyId,
@@ -471,17 +498,17 @@ public sealed class SqlPortfolioReportQueries(
                     
                     -- Movimientos con conversión de moneda
                     (SELECT SUM(CASE WHEN m.Operation = 0 THEN m.Quantity * m.Price * ISNULL(er.ExchangeRate, 1.0) ELSE 0 END)
-                     FROM movements m
+                     FROM MovementsEffective m
                      LEFT JOIN ExchangeRates er ON er.FromCurrencyId = ISNULL(m.currency_id, (SELECT Id FROM currencies WHERE Code = 'USD'))
                      WHERE m.UserId = @user_id AND CAST(m.Date AS DATE) = dd.Fecha) AS Compras,
                     
                     (SELECT SUM(CASE WHEN m.Operation = 1 THEN m.Quantity * m.Price * ISNULL(er.ExchangeRate, 1.0) ELSE 0 END)
-                     FROM movements m
+                     FROM MovementsEffective m
                      LEFT JOIN ExchangeRates er ON er.FromCurrencyId = ISNULL(m.currency_id, (SELECT Id FROM currencies WHERE Code = 'USD'))
                      WHERE m.UserId = @user_id AND CAST(m.Date AS DATE) = dd.Fecha) AS Ventas,
                     
                     (SELECT SUM(CASE WHEN m.Operation = 0 THEN m.Quantity * m.Price * ISNULL(er.ExchangeRate, 1.0) ELSE -m.Quantity * m.Price * ISNULL(er.ExchangeRate, 1.0) END)
-                     FROM movements m
+                     FROM MovementsEffective m
                      LEFT JOIN ExchangeRates er ON er.FromCurrencyId = ISNULL(m.currency_id, (SELECT Id FROM currencies WHERE Code = 'USD'))
                      WHERE m.UserId = @user_id AND CAST(m.Date AS DATE) = dd.Fecha) AS InversionNeta
                 FROM DailyData dd
@@ -576,7 +603,16 @@ public sealed class SqlPortfolioReportQueries(
             DECLARE @user_id UNIQUEIDENTIFIER = {3};
  
             -- CTE para obtener las tasas de cambio más recientes
-            WITH ExchangeRates AS (
+            WITH MovementsEffective AS (
+                -- Cada movimiento con la fecha en que impacta en las tenencias: el primer día con precio del activo
+                -- igual o posterior al movimiento. Uno hecho un sábado cuenta el lunes, igual que en PossessionCalculator.
+                -- Sin precio posterior todavía, la fecha queda en NULL y ningún reporte lo cuenta.
+                SELECT m.asset_id, m.Operation, m.Quantity, m.Price, m.currency_id, m.UserId,
+                       (SELECT MIN(sd.Date) FROM stocks_data sd WHERE sd.asset_id = m.asset_id AND sd.Date >= m.Date) AS Date
+                FROM movements m
+                WHERE m.UserId = @user_id
+            ),
+            ExchangeRates AS (
                 SELECT 
                     c1.Id as FromCurrencyId,
                     c2.Id as ToCurrencyId,
@@ -634,13 +670,13 @@ public sealed class SqlPortfolioReportQueries(
                             AND CAST(p.Date AS DATE) = ad.Fecha), 0) AS ValorPortafolio,
                     ISNULL((SELECT SUM(CASE WHEN m.Operation = 0 THEN m.Quantity * m.Price * ISNULL(er.ExchangeRate, 1.0)
                                             ELSE -m.Quantity * m.Price * ISNULL(er.ExchangeRate, 1.0) END)
-                            FROM movements m
+                            FROM MovementsEffective m
                             LEFT JOIN ExchangeRates er ON er.FromCurrencyId = ISNULL(m.currency_id, (SELECT Id FROM currencies WHERE Code = 'USD'))
                             WHERE m.UserId = @user_id
                             AND m.Date >= @fecha_inicio AND m.Date < DATEADD(DAY, 1, ad.Fecha)), 0) AS InversionNetaAcumulada
                 FROM AllDates ad
                 WHERE (SELECT ValorInicial FROM ValorInicialPortfolio) > 0 
-                   OR (SELECT COUNT(*) FROM movements m WHERE m.UserId = @user_id AND m.Date >= @fecha_inicio AND m.Date < DATEADD(DAY, 1, ad.Fecha)) > 0
+                   OR (SELECT COUNT(*) FROM MovementsEffective m WHERE m.UserId = @user_id AND m.Date >= @fecha_inicio AND m.Date < DATEADD(DAY, 1, ad.Fecha)) > 0
             ),
             -- Valor inicial del SP500 (antes del período)
             SP500Inicial AS (
