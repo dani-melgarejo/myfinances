@@ -19,12 +19,16 @@ public sealed class RefreshUserPortfolio(
     IMarketScheduleRepository marketSchedules,
     IClock clock)
 {
-    private const string BenchmarkTicker = "^GSPC";
+    internal const string BenchmarkTicker = "^GSPC";
 
-    private static readonly DateTime FirstImportDate = new(2020, 1, 1);
+    internal static readonly DateTime FirstImportDate = new(2020, 1, 1);
 
     /// <summary>Brings the prices of the user's assets and of the S&amp;P 500 benchmark up to the last day with a final closing price, then recalculates the user's possessions. Returns the market state the refresh was based on.</summary>
-    public async Task<RefreshUserPortfolioResult> ExecuteAsync(Guid userId, CancellationToken ct = default)
+    public Task<RefreshUserPortfolioResult> ExecuteAsync(Guid userId, CancellationToken ct = default) =>
+        ExecuteAsync(userId, null, ct);
+
+    /// <summary>The same, with prices brought up to <paramref name="upTo"/> instead of the last day with a final closing price when it is given.</summary>
+    public async Task<RefreshUserPortfolioResult> ExecuteAsync(Guid userId, DateTime? upTo, CancellationToken ct = default)
     {
         var assetIds = (await movements.GetAssetIdsForUserAsync(userId, ct)).ToList();
 
@@ -36,7 +40,7 @@ public sealed class RefreshUserPortfolio(
 
         var marketHours = (await marketSchedules.GetAsync(ct)).Hours;
         var now = clock.UtcNow;
-        var effectiveDate = marketHours.EffectiveDataDateAt(now);
+        var effectiveDate = upTo?.Date ?? marketHours.EffectiveDataDateAt(now);
 
         foreach (var asset in portfolioAssets)
         {
@@ -45,7 +49,7 @@ public sealed class RefreshUserPortfolio(
                 continue;
 
             var dateFrom = last != null ? last.Date.AddDays(1).Date : FirstImportDate;
-            await importHistoricPrices.ExecuteAsync(asset.Id, dateFrom, null, ct);
+            await importHistoricPrices.ExecuteAsync(asset.Id, dateFrom, upTo, ct);
         }
 
         foreach (var asset in portfolioAssets)

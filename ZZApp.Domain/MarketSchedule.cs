@@ -14,6 +14,9 @@ public class MarketSchedule
 
     public DateTime? UpdatedAt { get; private set; }
 
+    /// <summary>Last market day every user's portfolio was brought up to date for by the scheduled refresh; null until it first runs.</summary>
+    public DateTime? LastPortfolioRefreshDate { get; private set; }
+
     /// <summary>The opening hours this schedule describes.</summary>
     public MarketHours Hours => new(OpenTimeUtc, CloseTimeUtc);
 
@@ -34,6 +37,9 @@ public class MarketSchedule
         CloseTimeUtc = closeTimeUtc;
         UpdatedAt = utcNow;
     }
+
+    /// <summary>Records that every portfolio is up to date with the prices of <paramref name="dataDate"/>.</summary>
+    public void MarkPortfoliosRefreshed(DateTime dataDate) => LastPortfolioRefreshDate = dataDate.Date;
 
     private static void EnsureValid(TimeSpan openTimeUtc, TimeSpan closeTimeUtc)
     {

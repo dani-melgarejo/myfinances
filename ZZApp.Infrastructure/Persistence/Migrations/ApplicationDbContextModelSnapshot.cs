@@ -735,6 +735,9 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                     b.Property<TimeSpan>("CloseTimeUtc")
                         .HasColumnType("time(0)");
 
+                    b.Property<DateTime?>("LastPortfolioRefreshDate")
+                        .HasColumnType("date");
+
                     b.Property<TimeSpan>("OpenTimeUtc")
                         .HasColumnType("time(0)");
 
@@ -785,7 +788,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                     b.Property<byte>("Type")
                         .HasColumnType("tinyint");
 
-                    b.Property<Guid?>("UserId")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
                     b.HasKey("Id");
@@ -825,7 +828,7 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
                         .HasColumnType("decimal(10,3)")
                         .HasColumnName("totalprice");
 
-                    b.Property<Guid?>("UserId")
+                    b.Property<Guid>("UserId")
                         .HasColumnType("uniqueidentifier");
 
                     b.Property<decimal>("Worth")
@@ -1049,7 +1052,9 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
 
                     b.HasOne("ZZApp.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
-                        .HasForeignKey("UserId");
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Asset");
 
@@ -1071,7 +1076,9 @@ namespace ZZApp.Infrastructure.Persistence.Migrations
 
                     b.HasOne("ZZApp.Infrastructure.Identity.ApplicationUser", null)
                         .WithMany()
-                        .HasForeignKey("UserId");
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
 
                     b.Navigation("Asset");
 

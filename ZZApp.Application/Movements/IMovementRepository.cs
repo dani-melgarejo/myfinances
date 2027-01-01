@@ -19,6 +19,9 @@ public interface IMovementRepository
     /// <summary>Returns the id of every asset the user has movements for, each once.</summary>
     Task<IReadOnlyList<int>> GetAssetIdsForUserAsync(Guid userId, CancellationToken ct);
 
+    /// <summary>Returns the id of every user that has movements, each once.</summary>
+    Task<IReadOnlyList<Guid>> GetUserIdsAsync(CancellationToken ct);
+
     Task AddAsync(Movement movement, CancellationToken ct);
 
     Task UpdateAsync(Movement movement, CancellationToken ct);

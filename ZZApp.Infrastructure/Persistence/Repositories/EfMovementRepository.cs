@@ -154,6 +154,12 @@ public sealed class EfMovementRepository(ApplicationDbContext context) : IMoveme
             .Distinct()
             .ToListAsync(ct);
 
+    public async Task<IReadOnlyList<Guid>> GetUserIdsAsync(CancellationToken ct) =>
+        await context.Movements
+            .Select(m => m.UserId)
+            .Distinct()
+            .ToListAsync(ct);
+
     public async Task AddAsync(Movement movement, CancellationToken ct)
     {
         context.Movements.Add(movement);

@@ -25,7 +25,7 @@ public class Possession
 
     public Currency? Currency { get; private set; }
 
-    public Guid? UserId { get; private set; }
+    public Guid UserId { get; private set; }
 
     /// <summary>Creates what a user holds of an asset on one day.</summary>
     public static Possession Create(

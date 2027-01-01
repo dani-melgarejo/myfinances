@@ -28,7 +28,7 @@ public sealed class UpdateMovement(
                 model.CurrencyId);
 
             await movements.UpdateAsync(movement, ct);
-            await rebuildPossessions.ExecuteAsync(movement.AssetId, movement.UserId!.Value, ct);
+            await rebuildPossessions.ExecuteAsync(movement.AssetId, movement.UserId, ct);
             return true;
         }
         catch (Exception ex) when (ex is not DomainException)

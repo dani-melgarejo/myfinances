@@ -13,7 +13,7 @@ public sealed class AddMovement(IMovementRepository movements)
         decimal price,
         int type,
         byte? currencyId,
-        Guid? userId,
+        Guid userId,
         CancellationToken ct = default)
     {
         var movement = Movement.Create(

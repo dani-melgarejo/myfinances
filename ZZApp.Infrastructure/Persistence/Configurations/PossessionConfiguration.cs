@@ -30,6 +30,9 @@ public class PossessionConfiguration : IEntityTypeConfiguration<Possession>
 
         builder.HasOne<ApplicationUser>()
             .WithMany()
-            .HasForeignKey(p => p.UserId);
+            .HasForeignKey(p => p.UserId)
+            // Every row has an owner. Required, but without the cascade a required relationship gets by default:
+            // deleting a user must not silently take their history with it.
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

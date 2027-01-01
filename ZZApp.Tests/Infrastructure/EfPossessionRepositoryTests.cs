@@ -43,7 +43,7 @@ public class EfPossessionRepositoryTests : IDisposable
         var rows = await check.Possessions.OrderBy(p => p.Quantity).Select(p => new { p.AssetId, p.UserId, p.Quantity }).ToListAsync();
         Assert.Equal(
             [(_ids.AaaId, PortfolioSeed.UserId, 5m), (_ids.AaaId, PortfolioSeed.OtherUserId, 7m), (_ids.BbbId, PortfolioSeed.UserId, 8m)],
-            rows.Select(r => (r.AssetId, r.UserId!, r.Quantity)));
+            rows.Select(r => (r.AssetId, r.UserId, r.Quantity)));
     }
 
     [Fact]

@@ -38,6 +38,10 @@ public sealed class InMemoryMovementRepository : IMovementRepository
         Task.FromResult<IReadOnlyList<int>>(
             Items.Where(m => m.UserId == userId).Select(m => m.AssetId).Distinct().ToList());
 
+    public Task<IReadOnlyList<Guid>> GetUserIdsAsync(CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<Guid>>(
+            Items.Select(m => m.UserId).Distinct().ToList());
+
     public Task AddAsync(Movement movement, CancellationToken ct)
     {
         typeof(Movement).GetProperty(nameof(Movement.Id))!.SetValue(movement, _nextId++);

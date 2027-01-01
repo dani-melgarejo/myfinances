@@ -13,6 +13,7 @@ public class MarketScheduleConfiguration : IEntityTypeConfiguration<MarketSchedu
         builder.Property(s => s.Id).ValueGeneratedOnAdd();
         builder.Property(s => s.OpenTimeUtc).HasColumnType("time(0)").IsRequired();
         builder.Property(s => s.CloseTimeUtc).HasColumnType("time(0)").IsRequired();
+        builder.Property(s => s.LastPortfolioRefreshDate).HasColumnType("date");
         builder.Ignore(s => s.Hours);
 
         builder.HasData(new

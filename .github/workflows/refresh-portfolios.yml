@@ -1,0 +1,44 @@
+name: Refresh portfolios
+
+# Completa el historico de precios y recalcula las tenencias de todos los usuarios cuando termina el dia de mercado.
+# Solo llama al endpoint: es la aplicacion la que decide si corresponde trabajar. No hace nada si todavia no paso
+# una hora desde el cierre (segun el horario de mercado guardado en la base), si ese dia no hubo mercado
+# (fin de semana o feriado) o si el dia ya fue procesado. Por eso se la llama varias veces: sirve tanto para el
+# horario de verano como para el de invierno, y una corrida que falla se reintenta en la siguiente.
+#
+# Necesita dos secrets del repositorio:
+#   APP_URL   direccion publica del sitio, sin barra final
+#   JOBS_KEY  la misma clave que el sitio tiene configurada como Jobs:Key (variable de entorno Jobs__Key)
+on:
+  schedule:
+    # Lunes a viernes a las 21:10, 22:10 y 23:10 UTC. GitHub puede atrasar el inicio varios minutos.
+    - cron: "10 21-23 * * 1-5"
+  workflow_dispatch:
+
+permissions: {}
+
+# Si una corrida sigue en curso cuando llega la siguiente, la nueva espera
+concurrency:
+  group: refresh-portfolios
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Call the refresh endpoint
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          JOBS_KEY: ${{ secrets.JOBS_KEY }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$JOBS_KEY" ]; then
+            echo "Faltan los secrets APP_URL o JOBS_KEY: no se llama al sitio"
+            exit 1
+          fi
+          # La respuesta dice si se actualizo (refreshed), hasta que dia hay datos y cuantos usuarios se procesaron
+          curl --silent --show-error --fail-with-body --max-time 1500 \
+            --request POST \
+            --header "X-Job-Key: $JOBS_KEY" \
+            --header "Content-Length: 0" \
+            "$APP_URL/jobs/refresh-portfolios"

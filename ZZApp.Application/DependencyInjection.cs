@@ -50,6 +50,7 @@ public static class DependencyInjection
         services.AddScoped<RebuildPossessionsForAsset>();
         services.AddScoped<SyncPossessionCurrencies>();
         services.AddScoped<RefreshUserPortfolio>();
+        services.AddScoped<RefreshAllPortfolios>();
 
         services.AddScoped<GetPortfolioReports>();
 

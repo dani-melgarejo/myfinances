@@ -167,17 +167,6 @@ public class MovementUseCaseTests
     }
 
     [Fact]
-    public async Task A_movement_without_owner_belongs_to_nobody()
-    {
-        _movements.Items.Add(TestMovements.Loaded(5, 0, Afternoon, 1m, 1m, userId: null));
-        var orphanId = _movements.Items.Last().Id;
-        var useCase = new GetMovement(_movements, NullLogger<GetMovement>.Instance);
-
-        Assert.Null(await useCase.ExecuteAsync(orphanId, Guid.Empty));
-        Assert.False(await Delete().ExecuteAsync(orphanId, Guid.Empty));
-    }
-
-    [Fact]
     public async Task GetMovement_returns_details_or_null()
     {
         var existing = await ExistingAsync();

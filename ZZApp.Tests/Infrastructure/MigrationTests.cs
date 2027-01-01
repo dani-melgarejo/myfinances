@@ -43,6 +43,31 @@ public class MigrationTests
     }
 
     [Fact]
+    public async Task Making_the_user_required_refuses_to_run_while_a_movement_has_no_user()
+    {
+        using var db = Context($"ZZApp_Tests_{Guid.NewGuid():N}");
+        try
+        {
+            var migrator = db.GetService<IMigrator>();
+            await migrator.MigrateAsync("MarketScheduleLastPortfolioRefresh");
+            await db.Database.ExecuteSqlRawAsync("""
+                INSERT INTO assets (Ticker, currency_id) VALUES ('AAA', NULL);
+                INSERT INTO movements (asset_id, Operation, Date, Quantity, Price, Type, currency_id, UserId)
+                VALUES (SCOPE_IDENTITY(), 0, '2025-01-02', 1, 10, 0, NULL, NULL);
+                """);
+
+            var error = await Assert.ThrowsAsync<Microsoft.Data.SqlClient.SqlException>(() => migrator.MigrateAsync());
+
+            Assert.Contains("without a user", error.Message);
+            Assert.Equal(1, await db.Database.SqlQueryRaw<int>("SELECT COUNT(*) AS Value FROM movements WHERE UserId IS NULL").SingleAsync());
+        }
+        finally
+        {
+            await db.Database.EnsureDeletedAsync();
+        }
+    }
+
+    [Fact]
     public async Task Turning_the_user_ids_into_guids_keeps_every_user_with_their_roles_logins_and_data()
     {
         const string userId = "3f2b8c1e-9d4a-4f6b-8a2e-5c7d1e0f9a3b";
@@ -62,7 +87,7 @@ public class MigrationTests
                 INSERT INTO AspNetRoleClaims (RoleId, ClaimType, ClaimValue) VALUES ('{adminRoleId}', 'can', 'everything');
                 INSERT INTO assets (Ticker, currency_id) VALUES ('AAA', NULL);
                 INSERT INTO movements (asset_id, Operation, Date, Quantity, Price, Type, currency_id, UserId)
-                VALUES (SCOPE_IDENTITY(), 0, '2025-01-02', 1, 10, 0, NULL, '{userId}'), ((SELECT MAX(Id) FROM assets), 0, '2025-01-03', 2, 10, 0, NULL, NULL);
+                VALUES (SCOPE_IDENTITY(), 0, '2025-01-02', 1, 10, 0, NULL, '{userId}');
                 INSERT INTO possessions (Date, asset_id, Quantity, totalprice, Worth, currency_id, UserId)
                 VALUES ('2025-01-02', (SELECT MAX(Id) FROM assets), 1, 10, 10, NULL, '{userId}');
                 """);
@@ -78,7 +103,7 @@ public class MigrationTests
             Assert.Equal(id, (await db.UserClaims.SingleAsync()).UserId);
             Assert.Equal(id, (await db.UserTokens.SingleAsync()).UserId);
             Assert.Equal(roleId, (await db.RoleClaims.SingleAsync()).RoleId);
-            Assert.Equal([id, null], await db.Movements.OrderBy(m => m.Date).Select(m => m.UserId).ToListAsync());
+            Assert.Equal([id], await db.Movements.Select(m => m.UserId).ToListAsync());
             Assert.Equal(id, (await db.Possessions.SingleAsync()).UserId);
             var types = await db.Database.SqlQueryRaw<string>("""
                 SELECT DISTINCT DATA_TYPE AS Value FROM INFORMATION_SCHEMA.COLUMNS

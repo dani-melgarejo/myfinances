@@ -31,6 +31,9 @@ public class MovementConfiguration : IEntityTypeConfiguration<Movement>
 
         builder.HasOne<ApplicationUser>()
             .WithMany()
-            .HasForeignKey(m => m.UserId);
+            .HasForeignKey(m => m.UserId)
+            // Every row has an owner. Required, but without the cascade a required relationship gets by default:
+            // deleting a user must not silently take their history with it.
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

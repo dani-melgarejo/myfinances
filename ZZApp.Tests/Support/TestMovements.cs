@@ -9,7 +9,7 @@ public static class TestMovements
     public static Movement Loaded(int assetId, int operation, DateTime date, decimal quantity, decimal price) =>
         Loaded(assetId, operation, date, quantity, price, PortfolioSeed.UserId);
 
-    public static Movement Loaded(int assetId, int operation, DateTime date, decimal quantity, decimal price, Guid? userId)
+    public static Movement Loaded(int assetId, int operation, DateTime date, decimal quantity, decimal price, Guid userId)
     {
         var movement = (Movement)Activator.CreateInstance(typeof(Movement), nonPublic: true)!;
         Set(movement, nameof(Movement.AssetId), assetId);
