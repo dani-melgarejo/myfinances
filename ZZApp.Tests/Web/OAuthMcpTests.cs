@@ -413,7 +413,7 @@ public class OAuthMcpTests : IDisposable
         var (tokens, _, _) = await AuthorizedAsync();
         await using var mcp = await McpAsync(tokens.GetProperty("access_token").GetString()!);
         string code;
-        int currencyId;
+        byte currencyId;
         using (var db = _fixture.CreateContext())
         {
             var currency = await db.Currencies.Where(c => c.IsActive).OrderBy(c => c.Id).Skip(2).FirstAsync();

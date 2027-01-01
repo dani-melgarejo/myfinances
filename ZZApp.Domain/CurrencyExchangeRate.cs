@@ -8,11 +8,11 @@ public class CurrencyExchangeRate
 
     public int Id { get; private set; }
 
-    public int FromCurrencyId { get; private set; }
+    public byte FromCurrencyId { get; private set; }
 
     public Currency FromCurrency { get; private set; } = null!;
 
-    public int ToCurrencyId { get; private set; }
+    public byte ToCurrencyId { get; private set; }
 
     public Currency ToCurrency { get; private set; } = null!;
 
@@ -30,7 +30,7 @@ public class CurrencyExchangeRate
     public string? Source { get; private set; }
 
     /// <summary>Creates the rate that becomes the latest one for its currency pair, dated on the UTC day of <paramref name="utcNow"/>.</summary>
-    public static CurrencyExchangeRate CreateLatest(int fromCurrencyId, int toCurrencyId, decimal rate, string? source, DateTime utcNow) =>
+    public static CurrencyExchangeRate CreateLatest(byte fromCurrencyId, byte toCurrencyId, decimal rate, string? source, DateTime utcNow) =>
         new()
         {
             FromCurrencyId = fromCurrencyId,

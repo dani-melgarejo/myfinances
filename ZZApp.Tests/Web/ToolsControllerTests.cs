@@ -71,7 +71,7 @@ public class ToolsControllerTests : IDisposable
         ["USD"] = 1m, ["EUR"] = 0.9m, ["GBP"] = 0.8m, ["XXX"] = 5m
     };
 
-    private async Task<decimal?> LatestRateFromUsdToAsync(int currencyId)
+    private async Task<decimal?> LatestRateFromUsdToAsync(byte currencyId)
     {
         using var db = _fixture.CreateContext();
         return (await db.CurrencyExchangeRates.SingleOrDefaultAsync(r => r.FromCurrencyId == 1 && r.ToCurrencyId == currencyId && r.IsLatest))?.Rate;

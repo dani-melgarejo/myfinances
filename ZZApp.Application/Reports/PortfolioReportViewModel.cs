@@ -23,7 +23,7 @@ public class PortfolioReportRequestViewModel
 {
     public DateTime FechaInicio { get; set; } = DateTime.Today.AddMonths(-1);
     public DateTime FechaFin { get; set; } = DateTime.Today;
-    public int? TargetCurrencyId { get; set; } = null; // null = USD by default
+    public byte? TargetCurrencyId { get; set; } = null; // null = USD by default
     public string TargetCurrencyCode { get; set; } = "USD";
     public string TargetCurrencySymbol { get; set; } = "$";
 }

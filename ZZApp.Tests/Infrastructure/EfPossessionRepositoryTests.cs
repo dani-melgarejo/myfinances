@@ -20,7 +20,7 @@ public class EfPossessionRepositoryTests : IDisposable
 
     public void Dispose() => _fixture.Dispose();
 
-    private static Possession New(int assetId, int day, decimal quantity, Guid userId, int? currencyId = null) =>
+    private static Possession New(int assetId, int day, decimal quantity, Guid userId, byte? currencyId = null) =>
         Possession.Create(PortfolioSeed.Day(day), assetId, quantity, quantity * 10m, 0m, currencyId, userId);
 
     [Fact]
@@ -78,6 +78,6 @@ public class EfPossessionRepositoryTests : IDisposable
         using var check = _fixture.CreateContext();
         Assert.Equal(2, changed);
         Assert.All(check.Possessions.Where(p => p.AssetId == _ids.AaaId), p => Assert.Null(p.CurrencyId));
-        Assert.All(check.Possessions.Where(p => p.AssetId == _ids.BbbId), p => Assert.Equal(2, p.CurrencyId));
+        Assert.All(check.Possessions.Where(p => p.AssetId == _ids.BbbId), p => Assert.Equal((byte?)2, p.CurrencyId));
     }
 }

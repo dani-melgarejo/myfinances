@@ -12,7 +12,7 @@ public sealed class AddMovement(IMovementRepository movements)
         decimal quantity,
         decimal price,
         int type,
-        int? currencyId,
+        byte? currencyId,
         Guid? userId,
         CancellationToken ct = default)
     {

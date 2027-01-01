@@ -71,8 +71,8 @@ public sealed class UpdateExchangeRates(
     private async Task ProcessRateAsync(
         ExchangeRateUpdateRequest request,
         ExchangeRateUpdateResponse response,
-        int usdCurrencyId,
-        Dictionary<string, int> currencyIdByCode,
+        byte usdCurrencyId,
+        Dictionary<string, byte> currencyIdByCode,
         string toCurrencyCode,
         decimal rate,
         CancellationToken ct)

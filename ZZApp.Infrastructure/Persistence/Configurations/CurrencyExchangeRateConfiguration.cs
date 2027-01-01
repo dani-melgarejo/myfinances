@@ -11,8 +11,8 @@ public class CurrencyExchangeRateConfiguration : IEntityTypeConfiguration<Curren
         builder.ToTable("currency_exchange_rates");
         builder.HasKey(r => r.Id);
         builder.Property(r => r.Id).ValueGeneratedOnAdd();
-        builder.Property(r => r.FromCurrencyId).HasColumnName("from_currency_id").HasConversion(CurrencyIdConversion.Converter).IsRequired();
-        builder.Property(r => r.ToCurrencyId).HasColumnName("to_currency_id").HasConversion(CurrencyIdConversion.Converter).IsRequired();
+        builder.Property(r => r.FromCurrencyId).HasColumnName("from_currency_id").IsRequired();
+        builder.Property(r => r.ToCurrencyId).HasColumnName("to_currency_id").IsRequired();
         builder.Property(r => r.Rate).HasColumnType("decimal(18,8)").IsRequired();
         builder.Property(r => r.Date).IsRequired();
         builder.Property(r => r.IsLatest).IsRequired();

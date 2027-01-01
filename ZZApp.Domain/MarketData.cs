@@ -17,12 +17,12 @@ public class MarketData
     public decimal Close { get; private set; }
 
     // Currency relationship - nullable for backward compatibility (null = USD)
-    public int? CurrencyId { get; private set; }
+    public byte? CurrencyId { get; private set; }
 
     public Currency? Currency { get; private set; }
 
     /// <summary>Creates the closing price of an asset for one day; the time of day is dropped.</summary>
-    public static MarketData Create(int assetId, DateTime date, decimal close, int? currencyId = null) =>
+    public static MarketData Create(int assetId, DateTime date, decimal close, byte? currencyId = null) =>
         new() { AssetId = assetId, Date = date.Date, Close = close, CurrencyId = currencyId };
 
     /// <summary>Replaces the closing price.</summary>

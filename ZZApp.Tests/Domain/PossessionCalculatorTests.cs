@@ -97,6 +97,17 @@ public class PossessionCalculatorTests
     }
 
     [Fact]
+    public void Movement_on_a_day_without_price_counts_on_the_next_day_with_price()
+    {
+        // Sold on a Saturday: the next snapshot has no shares left, and what was received has to offset that.
+        var weekendSell = TestMovements.Loaded(1, 1, Day(4), 10m, 12m);
+
+        var snapshots = PossessionCalculator.Calculate([Buy(2, 10m, 10m), weekendSell], [(Day(2), 10m), (Day(3), 11m), (Day(6), 13m)]);
+
+        Assert.Equal(new PossessionSnapshot(Day(6), 0m, 0m, 10m), snapshots[2]);
+    }
+
+    [Fact]
     public void Accepts_movements_that_break_the_new_rules()
     {
         var zeroQuantity = TestMovements.Loaded(1, 0, Day(2), 0m, 5m);

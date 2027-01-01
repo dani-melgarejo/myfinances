@@ -23,7 +23,7 @@ public class Movement
     public MovementType Type { get; private set; }
 
     // Currency relationship - nullable for backward compatibility (null = USD)
-    public int? CurrencyId { get; private set; }
+    public byte? CurrencyId { get; private set; }
 
     public Currency? Currency { get; private set; }
 
@@ -40,7 +40,7 @@ public class Movement
         decimal quantity,
         decimal price,
         MovementType type,
-        int? currencyId,
+        byte? currencyId,
         Guid? userId)
     {
         EnsureValid(quantity, price);
@@ -66,7 +66,7 @@ public class Movement
         decimal quantity,
         decimal price,
         MovementType type,
-        int? currencyId)
+        byte? currencyId)
     {
         EnsureValid(quantity, price);
 

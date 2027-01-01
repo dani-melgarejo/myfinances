@@ -20,7 +20,7 @@ public class MovementTests
         Assert.Equal(4m, movement.Quantity);
         Assert.Equal(10m, movement.Price);
         Assert.Equal(MovementType.Stock, movement.Type);
-        Assert.Equal(2, movement.CurrencyId);
+        Assert.Equal((byte?)2, movement.CurrencyId);
         Assert.Equal(PortfolioSeed.UserId, movement.UserId);
     }
 

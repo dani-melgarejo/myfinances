@@ -17,7 +17,7 @@ public class PossessionConfiguration : IEntityTypeConfiguration<Possession>
         builder.Property(p => p.Quantity).HasColumnType("decimal(10,2)").IsRequired();
         builder.Property(p => p.TotalPrice).HasColumnName("totalprice").HasColumnType("decimal(10,3)").IsRequired();
         builder.Property(p => p.Worth).HasColumnType("decimal(12,5)").IsRequired();
-        builder.Property(p => p.CurrencyId).HasColumnName("currency_id").HasConversion(CurrencyIdConversion.Converter);
+        builder.Property(p => p.CurrencyId).HasColumnName("currency_id");
 
         builder.HasOne(p => p.Asset)
             .WithMany()

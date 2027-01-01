@@ -36,7 +36,7 @@ public class EfCurrencyRepositoryTests : IDisposable
 
         var byDefault = await repository.GetDefaultAsync(default);
         var euro = await repository.GetByIdAsync(2, default);
-        var missing = await repository.GetByIdAsync(9999, default);
+        var missing = await repository.GetByIdAsync(200, default);
 
         Assert.Equal("USD", byDefault?.Code);
         Assert.Equal("EUR", euro?.Code);

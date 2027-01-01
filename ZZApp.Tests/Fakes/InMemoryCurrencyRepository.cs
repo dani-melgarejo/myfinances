@@ -17,7 +17,7 @@ public sealed class InMemoryCurrencyRepository : ICurrencyRepository
         return Task.FromResult<IReadOnlyList<Currency>>(Items.Where(c => c.IsActive).OrderBy(c => c.Code).ToList());
     }
 
-    public Task<Currency?> GetByIdAsync(int id, CancellationToken ct)
+    public Task<Currency?> GetByIdAsync(byte id, CancellationToken ct)
     {
         ThrowIfFailing();
         return Task.FromResult(Items.FirstOrDefault(c => c.Id == id));

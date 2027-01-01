@@ -14,7 +14,7 @@ public class AssetUseCaseTests
 
         var stored = Assert.Single(_assets.Items);
         Assert.Equal("AAPL", stored.Ticker);
-        Assert.Equal(2, stored.CurrencyId);
+        Assert.Equal((byte?)2, stored.CurrencyId);
     }
 
     [Fact]
@@ -32,7 +32,7 @@ public class AssetUseCaseTests
 
         Assert.True(updated);
         Assert.Equal("MSFT", _assets.Items[0].Ticker);
-        Assert.Equal(3, _assets.Items[0].CurrencyId);
+        Assert.Equal((byte?)3, _assets.Items[0].CurrencyId);
     }
 
     [Fact]

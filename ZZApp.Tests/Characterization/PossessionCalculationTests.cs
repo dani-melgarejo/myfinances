@@ -43,7 +43,7 @@ public class PossessionCalculationTests
             await LoadAsync(fixture, ids.BbbId));
 
         using var db = fixture.CreateContext();
-        Assert.All(db.Possessions.Where(p => p.AssetId == ids.BbbId), p => Assert.Equal(2, p.CurrencyId));
+        Assert.All(db.Possessions.Where(p => p.AssetId == ids.BbbId), p => Assert.Equal((byte?)2, p.CurrencyId));
     }
 
     [Fact]

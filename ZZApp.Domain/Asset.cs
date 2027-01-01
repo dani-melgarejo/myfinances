@@ -11,16 +11,16 @@ public class Asset
     public string Ticker { get; private set; } = string.Empty;
 
     // Currency relationship - nullable for backward compatibility (null = USD)
-    public int? CurrencyId { get; private set; }
+    public byte? CurrencyId { get; private set; }
 
     public Currency? Currency { get; private set; }
 
     /// <summary>Creates an asset; the ticker is stored in upper case.</summary>
-    public static Asset Create(string ticker, int? currencyId) =>
+    public static Asset Create(string ticker, byte? currencyId) =>
         new() { Ticker = ticker.ToUpper(), CurrencyId = currencyId };
 
     /// <summary>Changes ticker and currency; the ticker is stored in upper case.</summary>
-    public void Update(string ticker, int? currencyId)
+    public void Update(string ticker, byte? currencyId)
     {
         Ticker = ticker.ToUpper();
         CurrencyId = currencyId;

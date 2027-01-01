@@ -48,7 +48,7 @@ public class RebuildPossessionsForAssetTests
             _possessions.Items.Select(p => (p.Date, p.Quantity, p.TotalPrice, p.Worth)));
         Assert.All(_possessions.Items, p =>
         {
-            Assert.Equal(2, p.CurrencyId);
+            Assert.Equal((byte?)2, p.CurrencyId);
             Assert.Equal(PortfolioSeed.UserId, p.UserId);
             Assert.Equal(_bbb.Id, p.AssetId);
         });
