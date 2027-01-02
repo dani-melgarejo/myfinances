@@ -145,30 +145,18 @@ public class AccountControllerTests : IDisposable
     }
 
     [Fact]
-    public async Task Changing_the_user_name_keeps_the_session_and_the_new_name_logs_in()
+    public async Task A_posted_user_name_is_ignored_and_the_old_one_still_logs_in()
     {
         var client = await SignedInAsAnaAsync();
 
         var response = await SaveSettingsAsync(client, ("UserName", "ana2"));
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal("ana2", (await AnaAsync()).UserName);
-        Assert.True(await IsSignedInAsync(client));
-        var fresh = TestClients.Create(_factory);
-        Assert.Equal(HttpStatusCode.Redirect, (await LoginAsync(fresh, "ana2", "secret1")).StatusCode);
-        Assert.True(await IsSignedInAsync(fresh));
-    }
-
-    [Fact]
-    public async Task A_user_name_identity_rejects_shows_its_message_and_changes_nothing()
-    {
-        var client = await SignedInAsAnaAsync();
-
-        var response = await SaveSettingsAsync(client, ("UserName", "ana maria"));
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("is invalid, can only contain letters or digits.", await HtmlAsync(response));
         Assert.Equal("ana", (await AnaAsync()).UserName);
+        Assert.Contains("No changes were made.", await HtmlAsync(await client.GetAsync("/Account/Settings")));
+        var fresh = TestClients.Create(_factory);
+        await LoginAsync(fresh, "ana", "secret1");
+        Assert.True(await IsSignedInAsync(fresh));
     }
 
     [Fact]

@@ -309,14 +309,6 @@ public class AccountController : Controller
         await _userManager.FindByNameAsync(userNameOrEmail) != null
         || await _userManager.FindByEmailAsync(userNameOrEmail) != null;
 
-    /// <summary>Tells whether an account other than the given one already uses the value as its user name or as its email.</summary>
-    private async Task<bool> IsTakenByAnotherAsync(string userNameOrEmail, Guid userId)
-    {
-        var byName = await _userManager.FindByNameAsync(userNameOrEmail);
-        var byEmail = await _userManager.FindByEmailAsync(userNameOrEmail);
-        return (byName != null && byName.Id != userId) || (byEmail != null && byEmail.Id != userId);
-    }
-
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Logout()
@@ -335,16 +327,19 @@ public class AccountController : Controller
             return RedirectToAction("Login");
         }
 
-        var model = new SettingsViewModel
-        {
-            Id = user.Id,
-            Name = user.Name ?? string.Empty,
-            UserName = user.UserName ?? string.Empty,
-            Email = user.Email ?? string.Empty,
-            CurrentUserName = user.UserName ?? string.Empty
-        };
+        return View(WithIdentity(new SettingsViewModel { Name = user.Name ?? string.Empty }, user));
+    }
 
-        return View(model);
+    /// <summary>
+    /// Fills the fields the page only shows. The user name and the email cannot be changed from the settings,
+    /// so they always come from the account and never from the form.
+    /// </summary>
+    private static SettingsViewModel WithIdentity(SettingsViewModel model, ApplicationUser user)
+    {
+        model.Id = user.Id;
+        model.UserName = user.UserName ?? string.Empty;
+        model.Email = user.Email ?? string.Empty;
+        return model;
     }
 
     [Authorize]
@@ -352,63 +347,25 @@ public class AccountController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Settings(SettingsViewModel model)
     {
-        if (!ModelState.IsValid)
-        {
-            model.CurrentUserName = model.UserName;
-            return View(model);
-        }
-
         var user = await _userManager.GetUserAsync(User);
         if (user == null)
         {
             return RedirectToAction("Login");
         }
 
+        WithIdentity(model, user);
+        if (!ModelState.IsValid)
+        {
+            return View(model);
+        }
+
         try
         {
             bool hasChanges = false;
 
-            // Actualizar nombre
             if (user.Name != model.Name)
             {
                 user.Name = model.Name;
-                hasChanges = true;
-            }
-
-            if (!string.Equals(user.Email, model.Email, StringComparison.OrdinalIgnoreCase))
-            {
-                if (await IsTakenByAnotherAsync(model.Email, user.Id))
-                {
-                    ModelState.AddModelError("Email", "This email is already registered.");
-                    model.CurrentUserName = user.UserName ?? string.Empty;
-                    return View(model);
-                }
-
-                user.Email = model.Email;
-                hasChanges = true;
-            }
-
-            // Actualizar email/username si cambió
-            if (user.UserName != model.UserName)
-            {
-                // Verificar que el nuevo username no exista
-                if (await IsTakenByAnotherAsync(model.UserName, user.Id))
-                {
-                    ModelState.AddModelError("UserName", "This user name is already taken.");
-                    model.CurrentUserName = user.UserName ?? string.Empty;
-                    return View(model);
-                }
-
-                var setUserNameResult = await _userManager.SetUserNameAsync(user, model.UserName);
-                if (!setUserNameResult.Succeeded)
-                {
-                    foreach (var error in setUserNameResult.Errors)
-                    {
-                        ModelState.AddModelError(string.Empty, error.Description);
-                    }
-                    model.CurrentUserName = user.UserName ?? string.Empty;
-                    return View(model);
-                }
                 hasChanges = true;
             }
 
@@ -418,7 +375,6 @@ public class AccountController : Controller
                 if (string.IsNullOrWhiteSpace(model.CurrentPassword))
                 {
                     ModelState.AddModelError("CurrentPassword", "Current password is required to change your password.");
-                    model.CurrentUserName = user.UserName ?? string.Empty;
                     return View(model);
                 }
 
@@ -429,13 +385,11 @@ public class AccountController : Controller
                     {
                         ModelState.AddModelError(string.Empty, error.Description);
                     }
-                    model.CurrentUserName = user.UserName ?? string.Empty;
                     return View(model);
                 }
                 hasChanges = true;
             }
 
-            // Guardar cambios de nombre si hubo
             if (hasChanges)
             {
                 var updateResult = await _userManager.UpdateAsync(user);
@@ -450,7 +404,6 @@ public class AccountController : Controller
                     {
                         ModelState.AddModelError(string.Empty, error.Description);
                     }
-                    model.CurrentUserName = user.UserName ?? string.Empty;
                     return View(model);
                 }
             }
@@ -464,7 +417,6 @@ public class AccountController : Controller
         catch (Exception ex)
         {
             ModelState.AddModelError(string.Empty, $"An error occurred: {ex.Message}");
-            model.CurrentUserName = user.UserName ?? string.Empty;
             return View(model);
         }
     }

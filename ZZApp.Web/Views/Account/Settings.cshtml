@@ -104,6 +104,12 @@
             outline: none;
         }
 
+        .form-control:disabled {
+            background: #f4f6f9;
+            color: #6c757d;
+            cursor: not-allowed;
+        }
+
         .form-control::placeholder {
             color: #adb5bd;
         }
@@ -285,9 +291,6 @@
 
             <form method="post">
                 <div asp-validation-summary="ModelOnly" class="validation-summary"></div>
-                <input type="hidden" asp-for="Id" />
-                <input type="hidden" asp-for="CurrentUserName" />
-
                 <!-- Sección de Información Personal -->
                 <div class="section-title">
                     <i class="fas fa-user"></i> Personal Information
@@ -300,16 +303,15 @@
                 </div>
 
                 <div class="form-group">
-                    <label asp-for="UserName" class="form-label">User name</label>
-                    <input asp-for="UserName" class="form-control" placeholder="Enter your user name" />
-                    <span asp-validation-for="UserName" class="text-danger"></span>
+                    <label for="UserName" class="form-label">User name</label>
+                    <input id="UserName" class="form-control" value="@Model.UserName" disabled />
                     <small class="help-text">You can log in with your user name or your email</small>
                 </div>
 
                 <div class="form-group">
-                    <label asp-for="Email" class="form-label">Email Address</label>
-                    <input asp-for="Email" type="email" class="form-control" placeholder="Enter your email" autocomplete="email" />
-                    <span asp-validation-for="Email" class="text-danger"></span>
+                    <label for="Email" class="form-label">Email Address</label>
+                    <input id="Email" type="email" class="form-control" value="@Model.Email" disabled />
+                    <small class="help-text">The user name and the email cannot be changed</small>
                 </div>
 
                 <!-- Sección de Cambio de Contraseña -->

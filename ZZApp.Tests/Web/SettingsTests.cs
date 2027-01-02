@@ -64,104 +64,56 @@ public class SettingsTests : IDisposable
     }
 
     [Fact]
-    public async Task Settings_page_shows_the_current_email()
+    public async Task Settings_page_shows_the_user_name_and_the_email_without_letting_edit_them()
     {
         var client = await RegisteredClientAsync("ana", "ana@example.com");
 
         var page = await client.GetStringAsync("/Account/Settings");
 
-        Assert.Matches("<input[^>]*name=\"Email\"[^>]*value=\"ana@example.com\"|<input[^>]*value=\"ana@example.com\"[^>]*name=\"Email\"", page);
+        Assert.Matches("<input id=\"UserName\"[^>]*value=\"ana\"[^>]*disabled", page);
+        Assert.Matches("<input id=\"Email\"[^>]*value=\"ana@example.com\"[^>]*disabled", page);
+        Assert.DoesNotContain("name=\"UserName\"", page);
+        Assert.DoesNotContain("name=\"Email\"", page);
     }
 
     [Fact]
-    public async Task Changing_the_email_saves_it()
+    public async Task A_posted_email_or_user_name_changes_neither()
     {
         var client = await RegisteredClientAsync("ana", "ana@example.com");
 
-        var response = await SaveSettingsAsync(client, "ana", "ana.new@example.com");
+        var response = await SaveSettingsAsync(client, "ana2", "ana.new@example.com");
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
         var user = await UserAsync("ana");
-        Assert.Equal("ana.new@example.com", user.Email);
-        Assert.Equal("ANA.NEW@EXAMPLE.COM", user.NormalizedEmail);
-    }
-
-    [Fact]
-    public async Task An_email_of_another_account_is_rejected()
-    {
-        await RegisteredClientAsync("bob", "bob@example.com");
-        var client = await RegisteredClientAsync("ana", "ana@example.com");
-
-        var response = await SaveSettingsAsync(client, "ana", "BOB@example.com");
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("This email is already registered.", await response.Content.ReadAsStringAsync());
-        Assert.Equal("ana@example.com", (await UserAsync("ana")).Email);
-    }
-
-    [Fact]
-    public async Task An_email_that_is_another_accounts_user_name_is_rejected()
-    {
-        await RegisteredClientAsync("legacy@example.com", "other@example.com");
-        var client = await RegisteredClientAsync("ana", "ana@example.com");
-
-        var response = await SaveSettingsAsync(client, "ana", "legacy@example.com");
-
-        Assert.Contains("This email is already registered.", await response.Content.ReadAsStringAsync());
-        Assert.Equal("ana@example.com", (await UserAsync("ana")).Email);
+        Assert.Equal("ana@example.com", user.Email);
+        Assert.Equal("ANA@EXAMPLE.COM", user.NormalizedEmail);
     }
 
     [Theory]
-    [InlineData("")]
-    [InlineData("not-an-email")]
-    public async Task An_invalid_email_is_rejected(string email)
+    [InlineData("", "")]
+    [InlineData("ana maria", "not-an-email")]
+    public async Task The_name_is_saved_whatever_comes_as_user_name_and_email(string userName, string email)
     {
         var client = await RegisteredClientAsync("ana", "ana@example.com");
 
-        var response = await SaveSettingsAsync(client, "ana", email);
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Equal("ana@example.com", (await UserAsync("ana")).Email);
-    }
-
-    [Fact]
-    public async Task An_older_account_without_email_can_set_it()
-    {
-        var client = await RegisteredClientAsync("ana@example.com", "placeholder@example.com");
-        using (var db = _fixture.CreateContext())
-        {
-            await db.Users.ExecuteUpdateAsync(set => set
-                .SetProperty(u => u.Email, (string?)null)
-                .SetProperty(u => u.NormalizedEmail, (string?)null));
-        }
-
-        var response = await SaveSettingsAsync(client, "ana@example.com", "ana@example.com");
+        var response = await SaveSettingsAsync(client, userName, email, name: "Ana Renamed");
 
         Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal("ana@example.com", (await UserAsync("ana@example.com")).Email);
+        var user = await UserAsync("ana");
+        Assert.Equal("Ana Renamed", user.Name);
+        Assert.Equal("ana@example.com", user.Email);
     }
 
     [Fact]
-    public async Task A_user_name_that_is_not_an_email_can_save_settings()
+    public async Task A_failed_save_still_shows_the_real_user_name_and_email()
     {
         var client = await RegisteredClientAsync("ana", "ana@example.com");
 
-        var response = await SaveSettingsAsync(client, "ana", "ana@example.com", name: "Ana Renamed");
-
-        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
-        Assert.Equal("Ana Renamed", (await UserAsync("ana")).Name);
-    }
-
-    [Fact]
-    public async Task A_user_name_that_is_another_accounts_email_is_rejected()
-    {
-        await RegisteredClientAsync("bob", "bob@example.com");
-        var client = await RegisteredClientAsync("ana", "ana@example.com");
-
-        var response = await SaveSettingsAsync(client, "bob@example.com", "ana@example.com");
+        var response = await SaveSettingsAsync(client, "ana2", "other@example.com", name: "");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        Assert.Contains("This user name is already taken.", await response.Content.ReadAsStringAsync());
-        Assert.Equal("ana@example.com", (await UserAsync("ana")).Email);
+        var page = await response.Content.ReadAsStringAsync();
+        Assert.Matches("<input id=\"UserName\"[^>]*value=\"ana\"", page);
+        Assert.Matches("<input id=\"Email\"[^>]*value=\"ana@example.com\"", page);
     }
 }
